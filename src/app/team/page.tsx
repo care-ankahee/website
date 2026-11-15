@@ -48,6 +48,10 @@ export default async function TeamPage() {
               <p className={styles.bio}>
                 {therapist.shortBio}
               </p>
+
+              <Link href={`/therapist/${therapist.slug}#booking-form`} className={styles.bookingBtn}>
+                Book a Session
+              </Link>
               
               <Link href={`/therapist/${therapist.slug}`} className={styles.profileBtn}>
                 View Full Bio & Q&A &rarr;

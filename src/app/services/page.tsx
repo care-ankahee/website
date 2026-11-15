@@ -12,26 +12,31 @@ export default async function ServicesPage() {
   const movingTestimonials = [...testimonials, ...testimonials];
   const serviceDetails = [
     {
+      id: 'individual-therapy',
       title: "Individual Therapy",
       color: "var(--color-peach)",
       desc: "Online therapy for adults navigating anxiety, depression, stress, trauma, grief, ADHD, relationship concerns, self-esteem, identity, emotional regulation, and life transitions. We begin by understanding what brings you here, while also exploring the experiences, relationships, and environments that have shaped who you are."
     },
     {
+      id: 'couples-therapy',
       title: "Couples Therapy",
       color: "var(--color-gold)",
       desc: "Support for couples looking to improve communication, navigate conflict, rebuild trust, strengthen intimacy, and work through life's challenges together. We work collaboratively to help both partners understand recurring patterns and find ways of connecting that feel secure, supportive, and meaningful."
     },
     {
+      id: 'employee-assistance',
       title: "Employee Assistance Programmes (EAP)",
       color: "var(--color-teal)",
       desc: "Comprehensive mental health support for organisations through counselling, interactive workshops, training programmes, wellbeing initiatives, and custom-designed employee assistance programmes tailored to employee needs."
     },
     {
+      id: 'workshops',
       title: "Workshops",
       color: "var(--color-purple)",
       desc: "Interactive workshops on mental health, emotional wellbeing, relationships, boundaries, stress management, resilience, and workplace wellbeing. Customised workshops are available for community groups, educational institutions, and corporate teams."
     },
     {
+      id: 'training-programmes',
       title: "Training Programmes",
       color: "var(--color-sage)",
       desc: "Experiential training programmes for students, early-career mental health professionals, and organisations on counselling microskills, therapeutic relationships, reflective practice, and the foundational elements of meaningful therapeutic work."
@@ -51,7 +56,7 @@ export default async function ServicesPage() {
 
       <main className={styles.content}>
         {serviceDetails.map((service, i) => (
-          <div key={i} className={styles.serviceBlock}>
+          <div key={i} id={service.id} className={styles.serviceBlock}>
             <div className={styles.serviceHeader}>
               <div className={styles.iconWrapper} style={{ backgroundColor: service.color }}>
                 <Image src="/short-logo.png" alt="" width={34} height={34} />

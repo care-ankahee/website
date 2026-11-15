@@ -8,7 +8,6 @@
   width: 100%;
   margin: 0 auto;
   position: relative;
-  overflow: hidden;
 }
 
 .formContainer::before {
@@ -20,6 +19,38 @@
   height: 6px;
   background: linear-gradient(90deg, var(--color-peach), var(--color-gold));
 }
+
+.postcard {
+  max-width: 1040px;
+  padding: 2.6rem;
+  border: 2px solid var(--color-purple);
+  border-radius: 4px var(--border-radius-md) 4px 4px;
+  background:
+    linear-gradient(90deg, transparent 0 68%, rgba(152, 144, 186, 0.12) 68% 68.15%, transparent 68.15%),
+    var(--card-bg);
+}
+
+.postcard::before {
+  top: 2.6rem;
+  left: 2.6rem;
+  width: 44%;
+  height: 3px;
+  background: linear-gradient(90deg, var(--color-peach), var(--color-gold), var(--color-teal));
+}
+
+.postcard::after {
+  content: '';
+  position: absolute;
+  top: 2rem;
+  right: 2rem;
+  width: 64px;
+  height: 64px;
+  border: 2px dashed var(--color-purple);
+  border-radius: 4px;
+  background: rgba(152, 144, 186, 0.12);
+}
+
+.postcard .title { margin-top: 1rem; }
 
 .title {
   font-size: 1.65rem;
@@ -51,7 +82,7 @@
   color: var(--foreground);
 }
 
-.input, .select, .textarea {
+.input, .textarea {
   width: 100%;
   padding: 0.65rem 0.85rem;
   border: 2px solid var(--border-color);
@@ -61,7 +92,7 @@
   transition: all var(--transition-fast);
 }
 
-.input:focus, .select:focus, .textarea:focus {
+.input:focus, .textarea:focus {
   outline: none;
   border-color: var(--color-peach);
   box-shadow: 0 0 0 3px rgba(223, 133, 114, 0.15);
@@ -119,6 +150,9 @@
   transition: all var(--transition-fast);
   margin-top: 0.25rem;
 }
+
+.postcard .submitBtn { background: var(--color-teal); }
+.postcard .submitBtn:hover { background: var(--color-sage); }
 
 .submitBtn:hover {
   background: #c9715e;
@@ -178,4 +212,10 @@
   .formContainer {
     padding: 1.5rem;
   }
+  .postcard {
+    padding: 2.7rem 1.25rem 1.4rem;
+    background: var(--card-bg);
+  }
+  .postcard::before { top: 1.8rem; left: 1.25rem; width: 42%; }
+  .postcard::after { top: 1rem; right: 1rem; width: 48px; height: 48px; }
 }

@@ -2,14 +2,17 @@
 
 import React, { useState } from 'react';
 import styles from './BookingForm.module.css';
+import Select from './ui/Select';
 
 interface BookingFormProps {
   defaultTherapist?: string;
   therapistOptions?: { name: string; slug: string }[];
+  variant?: 'standard' | 'postcard';
 }
 
 export default function BookingForm({ 
   defaultTherapist = 'any', 
+  variant = 'standard',
   therapistOptions = [
     { name: 'Reetika Shah (Consultant Psychologist)', slug: 'reetika-shah' },
     { name: 'Manvi Jain (Counselling Psychologist)', slug: 'manvi-jain' },
@@ -30,7 +33,7 @@ export default function BookingForm({
   const [status, setStatus] = useState<'idle' | 'submitting' | 'success' | 'error'>('idle');
   const [errorMessage, setErrorMessage] = useState('');
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value, type } = e.target;
     const val = type === 'checkbox' ? (e.target as HTMLInputElement).checked : value;
     
@@ -75,7 +78,7 @@ export default function BookingForm({
 
   if (status === 'success') {
     return (
-      <div className={styles.formContainer}>
+      <div className={`${styles.formContainer} ${variant === 'postcard' ? styles.postcard : ''}`}>
         <div className={styles.successMessage}>
           <div className={styles.successIcon}>✓</div>
           <h2 className={styles.title}>Thank You!</h2>
@@ -105,8 +108,8 @@ export default function BookingForm({
   }
 
   return (
-    <div className={styles.formContainer}>
-      <h2 className={styles.title}>Book a Session</h2>
+    <div className={`${styles.formContainer} ${variant === 'postcard' ? styles.postcard : ''}`}>
+      <h2 className={styles.title}>{variant === 'postcard' ? 'Tell us what you need' : 'Book a Session'}</h2>
       <p className={styles.subtitle}>Fill out this form to request a consultation. We will get in touch with you shortly.</p>
       
       <form className={styles.form} onSubmit={handleSubmit}>
@@ -154,48 +157,45 @@ export default function BookingForm({
 
         <div className={styles.row}>
           <div className={styles.formGroup}>
-            <label className={styles.label} htmlFor="contactMethod"> Contact Method</label>
-            <select 
-              id="contactMethod" 
-              name="contactMethod" 
-              className={styles.select}
+            <label className={styles.label} id="contactMethodLabel" htmlFor="contactMethod">Contact Method</label>
+            <Select
+              id="contactMethod"
+              name="contactMethod"
+              labelId="contactMethodLabel"
               value={formData.contactMethod}
-              onChange={handleChange}
-            >
-              <option value="WhatsApp">WhatsApp</option>
-              <option value="Email">Email</option>
-            </select>
+              options={[{ value: 'WhatsApp', label: 'WhatsApp' }, { value: 'Email', label: 'Email' }]}
+              onValueChange={(contactMethod) => setFormData((prev) => ({ ...prev, contactMethod }))}
+            />
           </div>
           <div className={styles.formGroup}>
-            <label className={styles.label} htmlFor="enquiryType">Enquiry Type</label>
-            <select 
-              id="enquiryType" 
-              name="enquiryType" 
-              className={styles.select}
+            <label className={styles.label} id="enquiryTypeLabel" htmlFor="enquiryType">Enquiry Type</label>
+            <Select
+              id="enquiryType"
+              name="enquiryType"
+              labelId="enquiryTypeLabel"
               value={formData.enquiryType}
-              onChange={handleChange}
-            >
-              <option value="Individual Therapy">Individual Therapy</option>
-              <option value="Couples Therapy">Couples Therapy</option>
-              <option value="EAP">Employee Assistance (EAP)</option>
-              <option value="Workshop/Training">Workshop/Training Enquiry</option>
-            </select>
+              options={[
+                { value: 'Individual Therapy', label: 'Individual Therapy' },
+                { value: 'Couples Therapy', label: 'Couples Therapy' },
+                { value: 'EAP', label: 'Employee Assistance (EAP)' },
+                { value: 'Workshop/Training', label: 'Workshop/Training Enquiry' },
+              ]}
+              onValueChange={(enquiryType) => setFormData((prev) => ({ ...prev, enquiryType }))}
+            />
           </div>
         </div>
 
         <div className={styles.formGroup}>
-          <label className={styles.label} htmlFor="therapist">Preferred Therapist</label>
-          <select 
-            id="therapist" 
-            name="therapist" 
-            className={styles.select}
+          <label className={styles.label} id="therapistLabel" htmlFor="therapist">Preferred Therapist</label>
+          <Select
+            id="therapist"
+            name="therapist"
+            labelId="therapistLabel"
             value={formData.therapist}
-            onChange={handleChange}
-          >
-            {therapistOptions.map(opt => (
-              <option key={opt.slug} value={opt.slug}>{opt.name}</option>
-            ))}
-          </select>
+            options={therapistOptions.map((option) => ({ value: option.slug, label: option.name }))}
+            onValueChange={(therapist) => setFormData((prev) => ({ ...prev, therapist }))}
+            disabled={therapistOptions.length < 2}
+          />
         </div>
 
         <div className={styles.formGroup}>

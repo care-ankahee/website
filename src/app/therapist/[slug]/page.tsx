@@ -148,12 +148,14 @@ export default async function TherapistPage({ params }: TherapistPageProps) {
             </ul>
           </div>
           
-          <BookingForm 
-            defaultTherapist={therapist.slug}
-            therapistOptions={[
-              { name: `${therapist.name} (${therapist.role})`, slug: therapist.slug }
-            ]}
-          />
+          <div id="booking-form" className={styles.bookingFormAnchor}>
+            <BookingForm
+              defaultTherapist={therapist.slug}
+              therapistOptions={[
+                { name: `${therapist.name} (${therapist.role})`, slug: therapist.slug }
+              ]}
+            />
+          </div>
 
           {/* Behind the Couch Q&A */}
           {behindTheCouch.length > 0 && (

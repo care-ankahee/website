@@ -96,6 +96,8 @@
   gap: 1.5rem;
 }
 
+.bookingFormAnchor { scroll-margin-top: 7rem; }
+
 .section {
   display: flex;
   flex-direction: column;

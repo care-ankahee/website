@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { createClient } from '@sanity/client';
 import fs from 'fs';
 import path from 'path';
+import { sendFormToGoogleSheet } from '@/lib/googleAppsScript';
 
 const SUBMISSIONS_FILE = path.join(process.cwd(), 'community-wall-submissions.json');
 
@@ -54,20 +55,6 @@ async function forwardToSanity(submission: CommunityWallSubmission) {
   });
 }
 
-async function forwardToGoogleSheet(submission: CommunityWallSubmission) {
-  const sheetWebhookUrl = process.env.GOOGLE_SHEETS_COMMUNITY_WALL_URL;
-
-  if (!sheetWebhookUrl) {
-    return;
-  }
-
-  await fetch(sheetWebhookUrl, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(submission),
-  });
-}
-
 export async function POST(request: Request) {
   try {
     const payload: unknown = await request.json();
@@ -99,25 +86,25 @@ export async function POST(request: Request) {
       status: 'pending',
     };
 
-    let submissions: CommunityWallSubmission[] = [];
-    if (fs.existsSync(SUBMISSIONS_FILE)) {
-      const fileContent = fs.readFileSync(SUBMISSIONS_FILE, 'utf-8');
-      submissions = JSON.parse(fileContent) as CommunityWallSubmission[];
-    }
-
-    submissions.push(submission);
-    fs.writeFileSync(SUBMISSIONS_FILE, JSON.stringify(submissions, null, 2), 'utf-8');
-
-    const forwardingResults = await Promise.allSettled([
-      forwardToSanity(submission),
-      forwardToGoogleSheet(submission),
-    ]);
+    const sentToSheet = await sendFormToGoogleSheet('community_wall', submission);
+    const forwardingResults = await Promise.allSettled([forwardToSanity(submission)]);
 
     forwardingResults.forEach((result) => {
       if (result.status === 'rejected') {
         console.error('Community Wall forwarding failed:', result.reason);
       }
     });
+
+    if (!sentToSheet) {
+      let submissions: CommunityWallSubmission[] = [];
+      if (fs.existsSync(SUBMISSIONS_FILE)) {
+        const fileContent = fs.readFileSync(SUBMISSIONS_FILE, 'utf-8');
+        submissions = JSON.parse(fileContent) as CommunityWallSubmission[];
+      }
+
+      submissions.push(submission);
+      fs.writeFileSync(SUBMISSIONS_FILE, JSON.stringify(submissions, null, 2), 'utf-8');
+    }
 
     return NextResponse.json({ success: true, submission });
   } catch (error) {

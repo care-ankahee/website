@@ -37,11 +37,11 @@ export default function Header() {
         {/* Desktop Nav */}
         <nav className={styles.nav}>
           <Link href="/" className={styles.navLink}>Home</Link>
-          <Link href="/services" className={styles.navLink}>Services</Link>
-          <Link href="/team" className={styles.navLink}>Meet the Team</Link>
-          <Link href="/hope" className={styles.navLink}>Community Wall</Link>
-          <Link href="/waiting-room" className={styles.navLink}>The Waiting Room</Link>
-          <Link href="/resources" className={styles.navLink}>Resources</Link>
+          <Link href="/about" className={styles.navLink}>About</Link>
+          <Link href="/#pricing" className={styles.navLink}>Pricing</Link>
+          <Link href="/#services" className={styles.navLink}>Our Services</Link>
+          <Link href="/#faq" className={styles.navLink}>FAQ</Link>
+          <Link href="/#booking" className={styles.navLink}>Contact Us</Link>
           <Link href="/#booking" className={styles.ctaButton}>Book a Session</Link>
         </nav>
 
@@ -54,11 +54,11 @@ export default function Header() {
       {/* Mobile Nav Overlay */}
       <div className={`${styles.mobileMenu} ${isOpen ? styles.active : ''}`}>
         <Link href="/" className={styles.navLink} onClick={toggleMenu}>Home</Link>
-        <Link href="/services" className={styles.navLink} onClick={toggleMenu}>Services</Link>
-        <Link href="/team" className={styles.navLink} onClick={toggleMenu}>Meet the Team</Link>
-        <Link href="/hope" className={styles.navLink} onClick={toggleMenu}>Community Wall</Link>
-        <Link href="/waiting-room" className={styles.navLink} onClick={toggleMenu}>The Waiting Room</Link>
-        <Link href="/resources" className={styles.navLink} onClick={toggleMenu}>Resources</Link>
+        <Link href="/about" className={styles.navLink} onClick={toggleMenu}>About</Link>
+        <Link href="/#pricing" className={styles.navLink} onClick={toggleMenu}>Pricing</Link>
+        <Link href="/#services" className={styles.navLink} onClick={toggleMenu}>Our Services</Link>
+        <Link href="/#faq" className={styles.navLink} onClick={toggleMenu}>FAQ</Link>
+        <Link href="/#booking" className={styles.navLink} onClick={toggleMenu}>Contact Us</Link>
         <Link href="/#booking" className={styles.ctaButton} onClick={toggleMenu}>Book a Session</Link>
       </div>
     </header>

@@ -125,6 +125,23 @@
   transform: translateY(-1px);
 }
 
+.bookingBtn {
+  background: var(--color-teal);
+  color: white;
+  padding: 0.7rem 1.5rem;
+  border-radius: var(--border-radius-round);
+  font-weight: 700;
+  display: inline-block;
+  align-self: flex-start;
+  margin-top: 1rem;
+  transition: all var(--transition-fast);
+}
+
+.bookingBtn:hover {
+  background: #5f7a7d;
+  transform: translateY(-1px);
+}
+
 @media (max-width: 768px) {
   .therapistRow {
     grid-template-columns: 1fr;
