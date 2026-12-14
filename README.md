@@ -34,3 +34,17 @@ You can check out [the Next.js GitHub repository](https://github.com/vercel/next
 The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
 
 Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+
+## Therapist bookings
+
+Ankahee uses the public booking endpoints for one FlowNext therapist organization. Add each therapist to the same organization in ChaiBytes Admin. Each member connects their own Google Calendar under **Settings → Google Calendar**. The owner manages the organization’s shared schedule under **Bookings → Weekly hours**.
+
+| Environment variable | Value |
+| --- | --- |
+| `CRM_BACKEND_API_URL` | FlowNext API base URL including `/api` |
+| `CRM_ORG_IDENTIFIER` | Public slug for the Ankahee organization |
+| `CRM_ORGANIZATION_TYPE` | Defaults to `therapist`. Use the actual type when deploying against a legacy organization with a single calendar |
+| `CRM_REETIKA_THERAPIST_ID`, `CRM_MANVI_THERAPIST_ID` | Optional public team IDs for matching members to their existing Ankahee profiles. Without these, a unique matching display name is used |
+| `CRM_ADMIN_PORTAL_URL` | HTTPS URL of the existing admin portal for the `/admin` shortcut |
+
+The chooser displays the website’s therapist profiles independently of FlowNext. The profile calendar uses FlowNext to resolve that therapist and load appointment times. Booking requests include the visitor’s name, WhatsApp number, and the email address required by FlowNext for the calendar invitation. The lead is assigned to the therapist identified by the slots API. The team handles confirmation in **Bookings → Requests**. General enquiries go to the organization inbox without an assignee or a slot. Couples counselling uses Reetika’s enquiry link.

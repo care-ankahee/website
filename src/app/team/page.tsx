@@ -1,10 +1,11 @@
+import { BriefcaseBusiness, Languages, Users } from 'lucide-react';
 import React from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import { getTherapists } from '@/lib/sanity';
-import { Therapist } from '@/data/db';
+import { bookingProfileHref } from '@/data/booking';
 import styles from './page.module.css';
 
 export default async function TeamPage() {
@@ -22,7 +23,7 @@ export default async function TeamPage() {
       </section>
 
       <main className={styles.content}>
-        {therapistsList.map((therapist: Therapist) => (
+        {therapistsList.map((therapist) => (
           <div key={therapist.slug} className={styles.therapistRow}>
             <div className={styles.imageWrapper}>
               <Image 
@@ -40,22 +41,23 @@ export default async function TeamPage() {
               <p className={styles.role}>{therapist.role}</p>
               
               <div className={styles.stats}>
-                <span className={styles.statBadge}>💼 {therapist.experience}</span>
-                <span className={styles.statBadge}>🗣️ {therapist.languages.join(', ')}</span>
-                <span className={styles.statBadge}>👥 Age {therapist.ageGroups}</span>
+                <span className={styles.statBadge}><BriefcaseBusiness size={17} aria-hidden="true" /> {therapist.experience}</span>
+                <span className={styles.statBadge}><Languages size={17} aria-hidden="true" /> {therapist.languages.join(', ')}</span>
+                <span className={styles.statBadge}><Users size={17} aria-hidden="true" /> Age {therapist.ageGroups}</span>
               </div>
 
               <p className={styles.bio}>
                 {therapist.shortBio}
               </p>
 
-              <Link href={`/therapist/${therapist.slug}#booking-form`} className={styles.bookingBtn}>
-                Book a Session
-              </Link>
-              
-              <Link href={`/therapist/${therapist.slug}`} className={styles.profileBtn}>
-                View Full Bio & Q&A &rarr;
-              </Link>
+              <div className={styles.actions}>
+                <Link href={bookingProfileHref(therapist.slug)} className="site-button">
+                  See availability
+                </Link>
+                <Link href={`/therapist/${therapist.slug}`} className="site-link">
+                  View full bio
+                </Link>
+              </div>
             </div>
           </div>
         ))}

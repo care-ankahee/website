@@ -1,17 +1,34 @@
 'use client';
 
 import React, { useState, useRef, useEffect } from 'react';
-import Image from 'next/image';
+import {
+  Bird, Cat, Cloud, CloudRain, Dog, MessagesSquare, Music, Palette, Pause, Play, Search, Waves,
+} from 'lucide-react';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import { 
   waitingRoomPrompts, 
   partsDescriptions, 
   scavengerHuntPrompts, 
-  scavengerHuntFeedback, 
-  cloudShapes 
+  scavengerHuntFeedback,
 } from '@/data/db';
 import styles from './page.module.css';
+
+function ElephantIcon({ size = 44, strokeWidth = 1.5 }: { size?: number; strokeWidth?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={strokeWidth} aria-hidden="true" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M3 13V9a4 4 0 0 1 4-4h6a5 5 0 0 1 5 5v5a2 2 0 1 0 3-1.7M3 13l-1 3m1-3h2v6h3v-4h4v4h3v-5" />
+      <path d="M13 7a3 3 0 0 0 0 6m3-3h.01" />
+    </svg>
+  );
+}
+
+const cloudShapes = [
+  { name: 'Elephant', Icon: ElephantIcon },
+  { name: 'Cat', Icon: Cat },
+  { name: 'Dog', Icon: Dog },
+  { name: 'Bird', Icon: Bird },
+];
 
 export default function WaitingRoom() {
   const [activeTab, setActiveTab] = useState<'doodle' | 'parts' | 'sound' | 'scavenger' | 'cloud'>('doodle');
@@ -45,19 +62,13 @@ export default function WaitingRoom() {
   const [huntsCompleted, setHuntsCompleted] = useState(false);
 
   // CLOUD WATCHER STATE
-  const [clouds, setClouds] = useState<{ id: number; top: number; speed: number; delay: number; morphed: boolean; emoji?: string; label?: string }[]>([]);
-
-  // Initialize Clouds
-  useEffect(() => {
-    const list = Array.from({ length: 4 }).map((_, i) => ({
-      id: i,
-      top: 50 + i * 80 + Math.random() * 20,
-      speed: 15 + Math.random() * 10,
-      delay: i * -5,
-      morphed: false
-    }));
-    setClouds(list);
-  }, []);
+  const [clouds, setClouds] = useState(() => [59, 139, 224, 307].map((top, id) => ({
+    id,
+    top,
+    speed: [20, 23, 18, 25][id],
+    delay: id * -5,
+    morphed: false,
+  })));
 
   // Breathing metronome timer
   useEffect(() => {
@@ -217,7 +228,7 @@ export default function WaitingRoom() {
   // WEB AUDIO API SYNTHESIS
   const getAudioContext = () => {
     if (!audioContextRef.current) {
-      audioContextRef.current = new (window.AudioContext || (window as any).webkitAudioContext)();
+      audioContextRef.current = new (window.AudioContext || (window as Window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext)();
     }
     if (audioContextRef.current.state === 'suspended') {
       audioContextRef.current.resume();
@@ -348,18 +359,7 @@ export default function WaitingRoom() {
 
   // CLOUD WATCHER FUNCTIONS
   const handleCloudClick = (id: number) => {
-    setClouds(prev => prev.map(c => {
-      if (c.id === id && !c.morphed) {
-        const shape = cloudShapes[c.id % cloudShapes.length];
-        return {
-          ...c,
-          morphed: true,
-          emoji: shape.emoji,
-          label: shape.name
-        };
-      }
-      return c;
-    }));
+    setClouds((previous) => previous.map((cloud) => cloud.id === id ? { ...cloud, morphed: true } : cloud));
   };
 
   return (
@@ -379,31 +379,31 @@ export default function WaitingRoom() {
           className={`${styles.tabBtn} ${activeTab === 'doodle' ? styles.activeTab : ''}`}
           onClick={() => setActiveTab('doodle')}
         >
-          🎨 Doodle Canvas
+          <Palette size={19} aria-hidden="true" /> Doodle Canvas
         </button>
         <button 
           className={`${styles.tabBtn} ${activeTab === 'parts' ? styles.activeTab : ''}`}
           onClick={() => setActiveTab('parts')}
         >
-          💭 Which Part is Here?
+          <MessagesSquare size={19} aria-hidden="true" /> Which Part is Here?
         </button>
         <button 
           className={`${styles.tabBtn} ${activeTab === 'sound' ? styles.activeTab : ''}`}
           onClick={() => setActiveTab('sound')}
         >
-          🎵 Sound & Breathe
+          <Music size={19} aria-hidden="true" /> Sound & Breathe
         </button>
         <button 
           className={`${styles.tabBtn} ${activeTab === 'scavenger' ? styles.activeTab : ''}`}
           onClick={() => setActiveTab('scavenger')}
         >
-          🔍 Tiny Groundings
+          <Search size={19} aria-hidden="true" /> Tiny Groundings
         </button>
         <button 
           className={`${styles.tabBtn} ${activeTab === 'cloud' ? styles.activeTab : ''}`}
           onClick={() => setActiveTab('cloud')}
         >
-          ☁️ Cloud Watcher
+          <Cloud size={19} aria-hidden="true" /> Cloud Watcher
         </button>
       </div>
 
@@ -508,26 +508,28 @@ export default function WaitingRoom() {
           <div style={{ display: 'flex', flexDirection: 'column', gap: '3rem' }}>
             <div className={styles.soundGrid}>
               <div className={styles.soundCard}>
-                <span style={{ fontSize: '3rem' }}>🌧️</span>
+                <CloudRain size={42} strokeWidth={1.5} aria-hidden="true" />
                 <h3 className={styles.soundTitle}>Natively Synthesized Rain</h3>
                 <p style={{ fontSize: '0.85rem', color: '#6d665b' }}>Soft brownian noise filters</p>
                 <button 
                   className={`${styles.playBtn} ${rainPlaying ? styles.isPlaying : ''}`}
+                  aria-label={rainPlaying ? 'Pause rain sounds' : 'Play rain sounds'}
                   onClick={toggleRain}
                 >
-                  {rainPlaying ? '⏸' : '▶'}
+                  {rainPlaying ? <Pause size={21} aria-hidden="true" /> : <Play size={21} aria-hidden="true" />}
                 </button>
               </div>
 
               <div className={styles.soundCard}>
-                <span style={{ fontSize: '3rem' }}>🌊</span>
+                <Waves size={42} strokeWidth={1.5} aria-hidden="true" />
                 <h3 className={styles.soundTitle}>Ocean Wave Synthesis</h3>
                 <p style={{ fontSize: '0.85rem', color: '#6d665b' }}>Low-frequency oscillating waves</p>
                 <button 
                   className={`${styles.playBtn} ${oceanPlaying ? styles.isPlaying : ''}`}
+                  aria-label={oceanPlaying ? 'Pause ocean sounds' : 'Play ocean sounds'}
                   onClick={toggleOcean}
                 >
-                  {oceanPlaying ? '⏸' : '▶'}
+                  {oceanPlaying ? <Pause size={21} aria-hidden="true" /> : <Play size={21} aria-hidden="true" />}
                 </button>
               </div>
             </div>
@@ -568,7 +570,7 @@ export default function WaitingRoom() {
               </div>
             ) : (
               <div style={{ textAlign: 'center', display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-                <h3>You\'ve completed the scavenger hunt!</h3>
+                <h3>You&apos;ve completed the scavenger hunt!</h3>
                 <p>Tiny moments count too. Take a deep breath and reconnect with your environment.</p>
                 <button className={styles.foundBtn} style={{ alignSelf: 'center' }} onClick={resetHunt}>
                   Start Again
@@ -591,29 +593,32 @@ export default function WaitingRoom() {
               Slowly moving clouds. Click one to see what it morphs into.
             </h3>
             <div className={styles.cloudSky}>
-              {clouds.map((cloud) => (
-                <div 
-                  key={cloud.id}
-                  className={styles.cloud}
-                  style={{
-                    top: `${cloud.top}px`,
-                    animationDelay: `${cloud.delay}s`,
-                    animationDuration: `${cloud.speed}s`
-                  }}
-                  onClick={() => handleCloudClick(cloud.id)}
-                >
-                  {!cloud.morphed ? (
-                    <div className={`${styles.cloudBody} ${styles[`cloudVariant${cloud.id % 4}`]}`}>
-                      <span>{['Puffy cloud', 'Wispy cloud', 'Little cloud', 'Layered cloud'][cloud.id % 4]}</span>
-                    </div>
-                  ) : (
-                    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-                      <span className={styles.morphedEmoji}>{cloud.emoji}</span>
-                      <span className={styles.morphedLabel}>{cloud.label}</span>
-                    </div>
-                  )}
-                </div>
-              ))}
+              {clouds.map((cloud) => {
+                const { name, Icon } = cloudShapes[cloud.id % cloudShapes.length];
+                const label = ['Puffy cloud', 'Wispy cloud', 'Little cloud', 'Layered cloud'][cloud.id % 4];
+
+                return (
+                  <button
+                    key={cloud.id}
+                    type="button"
+                    className={styles.cloud}
+                    style={{ top: `${cloud.top}px`, animationDelay: `${cloud.delay}s`, animationDuration: `${cloud.speed}s` }}
+                    aria-label={cloud.morphed ? `${label}: ${name}` : label}
+                    onClick={() => handleCloudClick(cloud.id)}
+                  >
+                    {cloud.morphed ? (
+                      <span className={styles.cloudShape}>
+                        <Icon size={44} strokeWidth={1.5} aria-hidden="true" />
+                        <span className={styles.morphedLabel}>{name}</span>
+                      </span>
+                    ) : (
+                      <span className={`${styles.cloudBody} ${styles[`cloudVariant${cloud.id % 4}`]}`}>
+                        <span>{label}</span>
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
             </div>
           </div>
         )}

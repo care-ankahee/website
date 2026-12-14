@@ -1,0 +1,84 @@
+.dialog {
+  margin: auto;
+  width: min(36rem, calc(100vw - 2rem));
+  max-height: min(43rem, calc(100dvh - 2rem));
+  padding: 0;
+  border: 1px solid var(--border-color);
+  border-radius: 16px;
+  background: var(--card-bg);
+  color: var(--foreground);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.dialog[open] { animation: enter 180ms ease-out both; }
+.dialog::backdrop { background: rgb(48 35 31 / 42%); }
+.content { padding: clamp(1rem, 4vw, 1.8rem); }
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  margin-bottom: 0.65rem;
+}
+
+.header h2 { font-size: clamp(1.55rem, 5vw, 2.25rem); text-wrap: balance; }
+.header h2:focus { outline: none; }
+.close {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.therapists { list-style: none; }
+.therapist {
+  display: grid;
+  grid-template-columns: minmax(0, auto) minmax(0, 1fr);
+  gap: 0.8rem 1rem;
+  padding-block: 1.05rem;
+  border-top: 1px solid var(--border-color);
+}
+.therapistWithoutPortrait { grid-template-columns: minmax(0, 1fr); }
+.therapist:last-child { padding-bottom: 0; }
+.empty {
+  display: grid;
+  justify-items: start;
+  gap: 0.65rem;
+  padding-block: 1rem 0;
+  border-top: 1px solid var(--border-color);
+}
+.retry {
+  min-height: 44px;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+.portrait {
+  width: clamp(50px, 14vw, 80px);
+  height: auto;
+  aspect-ratio: 1;
+  border-radius: 8px;
+  object-fit: cover;
+  outline: 1px solid oklch(0 0 0 / 0.1);
+  outline-offset: -1px;
+}
+
+.therapist h3 { font-size: 1.24rem; }
+.role { margin-top: 0.16rem; font-size: 0.87rem; font-weight: 600; color: var(--accent-ink); }
+.description { margin-top: 0.4rem; font-size: 0.95rem; line-height: 1.45; color: var(--muted); }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.15rem 0.8rem; margin-top: 0.65rem; }
+.actions a:first-child { gap: 0.4rem; padding-inline: 0.65rem; font-size: 0.9rem; }
+.actions a:last-child { font-size: 0.95rem; }
+
+@media (hover: hover) { .close:hover { background: var(--surface-pink); } }
+@keyframes enter { from { opacity: 0; transform: translateY(5px); } }

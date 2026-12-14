@@ -1,5 +1,5 @@
 import React from 'react';
-import Link from 'next/link';
+import { BookSessionButton } from '@/components/BookingChooser';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import CommunityWallForm from '@/components/CommunityWallForm';
@@ -66,7 +66,7 @@ export default async function Hope() {
         <div className={styles.bookingPrompt}>
           <h2>Ready to Start Your Own Story?</h2>
           <p>Your journey toward understanding, healing, and growth can begin with a single conversation.</p>
-          <Link href="/#booking" className={styles.ctaButton}>Book Your First Session</Link>
+          <BookSessionButton className="site-button">Book your first session</BookSessionButton>
         </div>
       </section>
 

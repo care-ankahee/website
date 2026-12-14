@@ -97,7 +97,7 @@ export default {
       name: 'fees',
       title: 'Session Fees',
       type: 'string',
-      placeholder: 'e.g. 1500 INR for Professionals',
+      placeholder: 'e.g. ₹1,500 per session',
     },
     {
       name: 'availability',

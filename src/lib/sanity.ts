@@ -1,6 +1,7 @@
 import { createClient } from '@sanity/client';
 import imageUrlBuilder from '@sanity/image-url';
 import { therapists, testimonials, behindTheCouchQAs, resources } from '../data/db';
+import type { Therapist } from '../data/db';
 
 const projectId = process.env.NEXT_PUBLIC_SANITY_PROJECT_ID || 'dummy';
 const dataset = process.env.NEXT_PUBLIC_SANITY_DATASET || 'production';
@@ -20,14 +21,14 @@ export function urlFor(source: any) {
 }
 
 // Data Fetching Helper Functions with transparent fallbacks to db.ts
-export async function getTherapists() {
+export async function getTherapists(): Promise<Therapist[]> {
   if (!process.env.NEXT_PUBLIC_SANITY_PROJECT_ID) {
     return therapists;
   }
 
   try {
     const query = `*[_type == "therapist"] {
-      slug,
+      "slug": slug.current,
       name,
       pronouns,
       role,
@@ -50,7 +51,7 @@ export async function getTherapists() {
       bookingFlow,
       bookingLinkText
     }`;
-    const result = await sanityClient.fetch(query);
+    const result = await sanityClient.fetch<Therapist[]>(query);
     return result.length > 0 ? result : therapists;
   } catch (error) {
     console.warn("Sanity fetch error, falling back to local DB:", error);
@@ -58,7 +59,7 @@ export async function getTherapists() {
   }
 }
 
-export async function getTherapistBySlug(slug: string) {
+export async function getTherapistBySlug(slug: string): Promise<Therapist | null> {
   if (!process.env.NEXT_PUBLIC_SANITY_PROJECT_ID) {
     return therapists.find(t => t.slug === slug) || null;
   }
@@ -87,7 +88,7 @@ export async function getTherapistBySlug(slug: string) {
       bookingFlow,
       bookingLinkText
     }`;
-    const result = await sanityClient.fetch(query, { slug });
+    const result = await sanityClient.fetch<Therapist | null>(query, { slug });
     return result || therapists.find(t => t.slug === slug) || null;
   } catch (error) {
     console.warn(`Sanity fetch error for ${slug}, falling back to local DB:`, error);

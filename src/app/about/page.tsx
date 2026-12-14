@@ -1,114 +1,110 @@
-import React from 'react';
-import Header from '@/components/Header';
+import Image from 'next/image';
 import Footer from '@/components/Footer';
+import Header from '@/components/Header';
 import styles from './page.module.css';
 
+export const metadata = { title: 'About | Ankahee' };
+
+const origin = [
+  "Why we started Ankahee",
+  "You know what a boundary is.",
+  "You have watched the reels, saved the posts about communication, and maybe even talked it through with an AI tool late at night. You can probably explain what “boundaries” are better than most people.",
+  "And yet, when your mumma goes quiet for three days, or your papa says, “After everything we have done for you,” you freeze, find yourself giving in, or drowning in guilt afterwards.",
+  "We understand that gap. Because sometimes, knowing what you need to do and being able to do it are two very different things. Our experiences, relationships, family dynamics and the ways we have learnt to navigate them don't simply change because we have found the right words for them.",
+  "That's why we started Ankahee. We wanted to create a space where you could go beyond knowing what is happening, and to understanding why certain patterns keep showing up, and what other possibilities might look like.",
+];
+
+const advice = [
+  "The advice you find online might not account for the life you are living.",
+  "A lot of mainstream therapy conversations and self-help advice draw on ideas where complete independence is the goal, family is something you separate from, and the right decision is the one that puts you first. As well-intententioned as they might be, they do not always account for the many relationships, responsibilities and expectations that shape our decisions.",
+  "Because you might be:",
+  "Making a career decision while knowing that your family has a stake in it too.",
+  "Living with parents, in-laws or extended family well into adulthood.",
+  "Carrying financial and emotional responsibilities towards people you love.",
+  "Navigating an arranged marriage, or the expectations that come with being a husband, a daughter-in-law or a mother.",
+  "Find yourself adjusting your mood, words or movements around a person’s temper to keep things at home calm.",
+  "Weighing your choices against family expectations and log kya kahenge.",
+  "We understand that “just say no” or “just put yourself first” isn't as simple when saying that no could also cost you something you value.",
+  "You don’t love your family less because you want space or simply want to latch your door at night. Duty, loyalty and closeness are not problems you need to get rid of. They are part of who you are, and they can sit right alongside your wish for freedom. It is very much possible and we at Ankahee want to help duty and freedom co-exist.",
+];
+
+const statement = [
+  "Ankahee is a therapy space built for the diverse culture of India, rooted in our values and context. We start with your unique story, what makes you, you. Then we wire in the family in which you grew up, your culture that may have influenced your decisions and systems that might be shaping your current life.",
+];
+
+const stuck = [
+  "The thing that is keeping you stuck",
+  "You have probably tried to make sense of things in different ways already. Maybe you have watched a reel, spoken to a chatbot, read a few articles or had a long conversation with a friend. These can offer perspective, reassurance and sometimes even a starting point.",
+  "But advice that does not know your history, your relationships or what’s at stake for you may not always translate into what you need. Sometimes, it can leave you feeling pushed towards a confrontation you are not ready for, or a distance from someone you actually want to keep in your life. And when the suggested steps don't quite work, it's easy to wonder if you're the one doing something wrong.",
+  "You don't have to figure it all out on your own, or follow the last reel you watched.",
+  "At Ankahee, we make space to slow down, understand what's happening and work out what matters to you. Together, we explore the feelings, experiences and patterns that make certain choices difficult. We can work towards helping you feel more steady before a hard conversation, so your decisions come from a regulated, secure place and not from guilt, fear or pressure.",
+  "Over time, this can mean finding new ways of responding, making choices that feel more aligned with your values, and building confidence in your ability to follow through, at your own pace.",
+];
+
+const vision = [
+  "A community where seeking support is seen as a sign of strength, and reaching out doesn't have to wait until things feel unbearable.",
+  "A culture where seeking and offering support are both seen as part of being human. Where asking for help doesn't take away from your ability to navigate life, but recognises that we aren't meant to do everything alone.",
+  "A world where people have the space and support to better understand themselves, recognise their choices, and find the confidence to navigate life's challenges in their own way.",
+  "Our mission is to make mental health understanding more accessible and meaningful, creating opportunities for people to make sense of their experiences, recognise their choices, and explore new ways of relating to themselves and others.",
+];
+
 export default function AboutPage() {
-  const values = [
-    {
-      title: "Empowerment",
-      desc: "We want therapy to leave you feeling more capable of being the person steering your own life. We want you to feel that you have choices in how you respond to life's challenges, and that you are allowed to take up space in your own story."
-    },
-    {
-      title: "Prevention",
-      desc: "You do not have to wait until things become unbearable to deserve support. We believe mental health care can be something we turn to along the way, helping us understand ourselves, navigate challenges, and build support before we reach a crisis point."
-    },
-    {
-      title: "Restoration",
-      desc: "Sometimes things become overwhelming. We want therapy to be a space where you can come as you are. Together, we can make sense of what is happening, find ways to get through immediate challenges, and gradually help you feel steady again."
-    },
-    {
-      title: "Alignment",
-      desc: "We want therapy to help you understand what matters to you and make choices that feel more aligned with your values, relationships, and the kind of person you want to be. The question is what feels right and meaningful for you."
-    },
-    {
-      title: "Autonomy",
-      desc: "We believe you are the person who knows your life from the inside. Therapy can offer another perspective, a place to pause, and someone to think things through with, but you remain the person steering the process."
-    },
-    {
-      title: "Acceptance",
-      desc: "Some things in life are within our control, and some are not. We make space for both. Acceptance is not about giving up; it's about understanding what we can change, making peace with what we cannot, and deciding where to put our energy."
-    }
-  ];
+  const [originTitle, ...originCopy] = origin;
+  const [adviceTitle, adviceIntro, listIntro, ...adviceBody] = advice;
+  const examples = adviceBody.slice(0, -2);
+  const adviceClosing = adviceBody.slice(-2);
+  const [stuckTitle, ...stuckCopy] = stuck;
+  const mission = vision.at(-1);
 
   return (
-    <div className={styles.container}>
+    <>
       <Header />
-      
-      <section className={styles.headerSection}>
-        <h1 className={styles.title}>Origin Story</h1>
-        <p className={styles.subtitle}>
-          The story, mission, vision, and values behind Ankahee.
-        </p>
-      </section>
-
-      <main className={styles.content}>
-        
-        {/* Who We Are & Story */}
-        <section className={styles.section}>
-          <h2 className={styles.sectionTitle}>How Ankahee Began</h2>
-          <p className={styles.text}>
-            Ankahee is an online therapy practice founded by Reetika and Manvi. We work with individuals and couples across India, supporting people through anxiety, relationship concerns, grief, trauma, burnout, ADHD, self-esteem, parenting, and similar emotional challenges.
-          </p>
-          <p className={styles.text}>
-            Ankahee did not begin as a business idea. It began with a question we kept coming back to: what might be different if people could access the right support at the right time?
-          </p>
-          <p className={styles.text}>
-            Both of us have seen, personally and professionally, how much easier it can be to navigate difficult periods when you have the right people and the right kind of support around you. We have also seen how often people wait until things feel unbearable before reaching out. And often, it isn&apos;t because they don&apos;t know that help exists. There is something quieter underneath it, something we learn almost without noticing: <em>&ldquo;Maybe I&apos;m asking for too much. Maybe someone else needs it more. I should be able to handle this on my own.&rdquo;</em>
-          </p>
-          <p className={styles.text}>
-            We can become so used to carrying things quietly that we forget we are allowed to put some of them down.
-          </p>
-          <p className={styles.text}>
-            We want mental health support to feel more accessible, more human, and more woven into everyday life: to make room for prevention alongside intervention, and for care before things fall apart.
-          </p>
-        </section>
-
-        {/* Mission & Vision */}
-        <section className={styles.missionVisionGrid}>
-          <div className={styles.card}>
-            <h3 className={styles.cardTitle}>Our Mission</h3>
-            <p className={styles.text}>
-              To make mental health understanding more accessible and meaningful, helping people move beyond labels and awareness towards self-understanding, intentional choices, and value-based action.
-            </p>
+      <main>
+        <section className={`${styles.wrap} ${styles.origin}`} aria-labelledby="origin-title">
+          <div className={styles.portraits}>
+            <div><Image src="/reetika-headshot.jpg" alt="Reetika Shah" fill sizes="(max-width: 780px) 45vw, 23vw" /></div>
+            <div><Image src="/manvi-avatar.jpg" alt="Illustrated avatar for Manvi Jain" fill sizes="(max-width: 780px) 45vw, 23vw" /></div>
           </div>
-          <div className={styles.card}>
-            <h3 className={styles.cardTitle}>Our Vision</h3>
-            <ul className={styles.bulletList}>
-              <li className={styles.bulletItem}>
-                <span className={styles.bullet}>•</span>
-                A community where you don&apos;t have to wait until things feel unbearable to ask for support.
-              </li>
-              <li className={styles.bulletItem}>
-                <span className={styles.bullet}>•</span>
-                A culture where seeking support is seen as a part of being human, not a reflection of weakness or burden.
-              </li>
-              <li className={styles.bulletItem}>
-                <span className={styles.bullet}>•</span>
-                A world where people feel supported in developing the agency and confidence to navigate challenges in their own way.
-              </li>
-            </ul>
+          <div className={styles.prose}>
+            <h1 id="origin-title">{originTitle}</h1>
+            {originCopy.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
           </div>
         </section>
 
-        {/* Values */}
-        <section className={styles.section}>
-          <h2 className={styles.sectionTitle}>Our Values</h2>
-          <div className={styles.valuesGrid}>
-            {values.map((v, i) => (
-              <details key={i} className={styles.valueCard}>
-                <summary className={styles.valueTitle}>
-                  {v.title}
-                  <span aria-hidden="true">→</span>
-                </summary>
-                <p className={styles.valueText}>{v.desc}</p>
-              </details>
-            ))}
+        <section className={styles.advice} aria-labelledby="advice-title">
+          <div className={`${styles.wrap} ${styles.split}`}>
+            <h2 id="advice-title" className="sticky-section-intro">{adviceTitle}</h2>
+            <div className={styles.prose}>
+              <p>{adviceIntro}</p>
+              <p>{listIntro}</p>
+              <ul>{examples.map((item) => <li key={item}>{item}</li>)}</ul>
+              {adviceClosing.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
+            </div>
+          </div>
+        </section>
+
+        <section className={styles.statement} aria-label="Ankahee’s approach">
+          <div className={styles.wrap}><p>{statement[0]}</p></div>
+        </section>
+
+        <section className={`${styles.wrap} ${styles.split} ${styles.stuck}`} aria-labelledby="stuck-title">
+          <h2 id="stuck-title" className="sticky-section-intro">{stuckTitle}</h2>
+          <div className={styles.prose}>
+            {stuckCopy.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
+          </div>
+        </section>
+
+        <section className={styles.vision} aria-labelledby="vision-title">
+          <div className={`${styles.wrap} ${styles.split}`}>
+            <h2 id="vision-title" className="sticky-section-intro">We imagine</h2>
+            <div className={styles.prose}>
+              <ul>{vision.slice(0, -1).map((item) => <li key={item}>{item}</li>)}</ul>
+              <p className={styles.mission}>{mission}</p>
+            </div>
           </div>
         </section>
       </main>
-
       <Footer />
-    </div>
+    </>
   );
 }

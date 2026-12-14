@@ -3,8 +3,8 @@
 }
 
 .headerSection {
-  background: linear-gradient(135deg, rgba(161, 172, 152, 0.05), rgba(118, 147, 151, 0.05));
-  padding: 5rem 2rem;
+  background: var(--surface-pink);
+  padding: clamp(2rem, 4vw, 3.5rem) var(--site-gutter);
   text-align: center;
   border-bottom: 2px solid var(--border-color);
 }
@@ -23,41 +23,32 @@
 }
 
 .content {
-  max-width: 1000px;
-  margin: 4rem auto 6rem;
-  padding: 0 2rem;
+  width: min(62.5rem, var(--site-width));
+  margin: clamp(1.5rem, 4vw, 3rem) auto;
   display: flex;
   flex-direction: column;
-  gap: 5rem;
+  gap: 1.4rem;
 }
 
 .therapistRow {
   display: grid;
-  grid-template-columns: 320px 1fr;
-  gap: 3.5rem;
+  grid-template-columns: minmax(0, 15rem) minmax(0, 1fr);
+  gap: clamp(1.15rem, 4vw, 2.5rem);
   align-items: start;
   background: white;
   border: 2px solid var(--border-color);
   border-radius: var(--border-radius-lg);
-  padding: 3rem;
-  box-shadow: var(--shadow-sm);
-  transition: all var(--transition-normal);
-}
-
-.therapistRow:hover {
-  transform: translateY(-2px);
-  border-color: var(--color-gold);
-  box-shadow: var(--shadow-md);
+  padding: clamp(1rem, 3vw, 1.75rem);
 }
 
 .imageWrapper {
   position: relative;
   width: 100%;
-  height: 320px;
+  aspect-ratio: 1;
   border-radius: var(--border-radius-md);
   overflow: hidden;
-  box-shadow: var(--shadow-sm);
-  border: 4px solid white;
+  outline: 1px solid oklch(0 0 0 / 0.1);
+  outline-offset: -1px;
 }
 
 .info {
@@ -67,8 +58,9 @@
 }
 
 .name {
-  font-size: 2.2rem;
+  font-size: clamp(1.55rem, 4vw, 2.2rem);
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 1rem;
 }
@@ -100,6 +92,9 @@
 }
 
 .statBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
   background: #fdfbf7;
   border: 1px solid var(--border-color);
   padding: 0.4rem 0.8rem;
@@ -108,49 +103,9 @@
   font-weight: 600;
 }
 
-.profileBtn {
-  background: var(--color-peach);
-  color: white;
-  padding: 0.7rem 1.5rem;
-  border-radius: var(--border-radius-round);
-  font-weight: 700;
-  display: inline-block;
-  align-self: flex-start;
-  margin-top: 1rem;
-  transition: all var(--transition-fast);
-}
+.actions { display: flex; align-items: center; flex-wrap: wrap; gap: 0.5rem 1rem; }
 
-.profileBtn:hover {
-  background: #c9715e;
-  transform: translateY(-1px);
-}
-
-.bookingBtn {
-  background: var(--color-teal);
-  color: white;
-  padding: 0.7rem 1.5rem;
-  border-radius: var(--border-radius-round);
-  font-weight: 700;
-  display: inline-block;
-  align-self: flex-start;
-  margin-top: 1rem;
-  transition: all var(--transition-fast);
-}
-
-.bookingBtn:hover {
-  background: #5f7a7d;
-  transform: translateY(-1px);
-}
-
-@media (max-width: 768px) {
-  .therapistRow {
-    grid-template-columns: 1fr;
-    padding: 2rem;
-    gap: 2rem;
-  }
-  .imageWrapper {
-    height: 280px;
-    max-width: 280px;
-    margin: 0 auto;
-  }
+@media (max-width: 700px) {
+  .therapistRow { grid-template-columns: minmax(0, 1fr); }
+  .imageWrapper { max-width: 220px; }
 }

@@ -3,28 +3,28 @@
 }
 
 .profileHeader {
-  background: linear-gradient(135deg, rgba(233, 169, 76, 0.05), rgba(223, 133, 114, 0.05));
+  background: var(--surface-pink);
   border-bottom: 2px solid var(--border-color);
-  padding: 5rem 2rem;
+  padding: clamp(1.65rem, 4vw, 3.5rem) var(--site-gutter);
 }
 
 .headerContent {
   max-width: 1200px;
   margin: 0 auto;
   display: grid;
-  grid-template-columns: 300px 1fr;
+  grid-template-columns: 300px minmax(0, 1fr);
   gap: 4rem;
   align-items: center;
 }
 
 .imageWrapper {
   position: relative;
-  width: 300px;
-  height: 300px;
+  width: min(100%, 300px);
+  aspect-ratio: 1;
   border-radius: var(--border-radius-lg);
   overflow: hidden;
-  box-shadow: var(--shadow-md);
-  border: 4px solid white;
+  outline: 1px solid oklch(0 0 0 / 0.1);
+  outline-offset: -1px;
 }
 
 .basicInfo {
@@ -34,8 +34,9 @@
 }
 
 .name {
-  font-size: 3rem;
+  font-size: clamp(2rem, 5vw, 3rem);
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 1rem;
 }
@@ -45,7 +46,7 @@
   background: white;
   padding: 0.25rem 0.75rem;
   border-radius: var(--border-radius-sm);
-  color: #8c8273;
+  color: var(--muted);
   border: 1px solid var(--border-color);
 }
 
@@ -76,18 +77,17 @@
 
 /* Page Layout */
 .grid {
-  max-width: 1200px;
-  margin: 4rem auto;
-  padding: 0 2rem;
+  width: var(--site-width);
+  margin: clamp(2rem, 4vw, 3.15rem) auto;
   display: grid;
-  grid-template-columns: 1.8fr 1.2fr;
+  grid-template-columns: minmax(0, 1.8fr) minmax(0, 1.2fr);
   gap: 4rem;
 }
 
 .mainContent {
   display: flex;
   flex-direction: column;
-  gap: 3.5rem;
+  gap: 2.4rem;
 }
 
 .sidebar {
@@ -96,7 +96,7 @@
   gap: 1.5rem;
 }
 
-.bookingFormAnchor { scroll-margin-top: 7rem; }
+
 
 .section {
   display: flex;
@@ -118,7 +118,7 @@
   left: 0;
   width: 40px;
   height: 3px;
-  background-color: var(--color-peach);
+  background-color: var(--rose);
   border-radius: var(--border-radius-round);
 }
 
@@ -145,9 +145,9 @@
 }
 
 .tag {
-  background: rgba(118, 147, 151, 0.08);
+  background: var(--surface-pink);
   color: var(--color-teal);
-  border: 1px solid rgba(118, 147, 151, 0.2);
+  border: 1px solid var(--border-color);
   padding: 0.4rem 0.9rem;
   border-radius: var(--border-radius-sm);
   font-size: 0.9rem;
@@ -169,12 +169,6 @@
   display: flex;
   flex-direction: column;
   gap: 0.65rem;
-}
-
-.modalityNumber {
-  color: var(--color-teal);
-  font-weight: 700;
-  letter-spacing: 1px;
 }
 
 .modalityCard h3 {
@@ -269,22 +263,69 @@
 
 .testimonialMeta {
   font-size: 0.85rem;
-  color: #8c8273;
+  color: var(--muted);
   font-weight: 600;
 }
 
 @media (max-width: 992px) {
   .headerContent {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     justify-items: center;
     text-align: center;
     gap: 2rem;
   }
   .grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 3rem;
   }
-  .quickStats {
+  .name, .quickStats {
     justify-content: center;
   }
+}
+
+.contactStrip {
+  padding: clamp(2rem, 6vw, 4rem) 0;
+  background: var(--surface-pink);
+  border-top: 1px solid var(--rose);
+}
+
+.contactContent {
+  width: var(--site-width);
+  margin-inline: auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem 2rem;
+}
+
+.contactContent h2 { font-size: clamp(1.85rem, 4vw, 2.65rem); }
+.contactContent p { color: var(--muted); margin-top: 0.35rem; }
+.contactActions { display: flex; align-items: center; flex-wrap: wrap; gap: 0.4rem 1.2rem; }
+
+.profileBookingLink { align-self: flex-start; }
+
+.booking {
+  width: var(--site-width);
+  margin: clamp(1.15rem, 3vw, 2.5rem) auto 0;
+  border: 1px solid var(--border-color);
+  border-radius: 14px;
+  background: var(--card-bg);
+  padding: clamp(1.15rem, 3.5vw, 2rem);
+}
+
+.bookingRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem 2rem;
+}
+
+.bookingRow h2 { font-size: clamp(1.8rem, 4vw, 2.65rem); }
+.bookingRow p { margin-top: 0.4rem; color: var(--muted); }
+.couplesLink { margin-top: 0.75rem; }
+
+@media (max-width: 992px) {
+  .profileBookingLink { align-self: center; }
 }

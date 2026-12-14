@@ -1,0 +1,30 @@
+.form, .sent {
+  display: grid;
+  gap: 0.75rem;
+  padding: clamp(0.95rem, 3vw, 1.5rem);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  background: var(--card-bg);
+}
+.row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; }
+.form label { display: grid; gap: 0.3rem; font-weight: 600; }
+.form input:not([type='checkbox']), .form textarea {
+  width: 100%;
+  min-height: 44px;
+  padding: 0.55rem 0.7rem;
+  border: 1px solid var(--control-border);
+  border-radius: 7px;
+  background: var(--card-bg);
+  font-weight: 400;
+}
+.form textarea { resize: vertical; }
+.form .hint { font-size: 0.9rem; }
+.form .consent { display: flex; align-items: center; gap: 0.5rem; min-height: 44px; font-weight: 400; }
+.consent input { width: 18px; height: 18px; flex: none; accent-color: var(--accent-ink); }
+.form button { justify-self: start; }
+.form button:disabled { opacity: 0.65; cursor: wait; }
+.form .error { color: #902e39; }
+
+@media (max-width: 520px) {
+  .row { grid-template-columns: minmax(0, 1fr); }
+}

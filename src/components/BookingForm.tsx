@@ -3,28 +3,30 @@
 import React, { useState } from 'react';
 import styles from './BookingForm.module.css';
 import Select from './ui/Select';
+import { serviceLinks } from '@/data/site';
+import { useBookingMode } from './BookingChooser';
 
 interface BookingFormProps {
   defaultTherapist?: string;
-  therapistOptions?: { name: string; slug: string }[];
-  variant?: 'standard' | 'postcard';
+  therapistOptions?: { name: string; id: string }[];
+  defaultEnquiry?: (typeof serviceLinks)[number]['enquiry'];
+  title?: string;
 }
 
 export default function BookingForm({ 
   defaultTherapist = 'any', 
-  variant = 'standard',
-  therapistOptions = [
-    { name: 'Reetika Shah (Consultant Psychologist)', slug: 'reetika-shah' },
-    { name: 'Manvi Jain (Counselling Psychologist)', slug: 'manvi-jain' },
-    { name: 'Any / First Available', slug: 'any' }
-  ]
+  defaultEnquiry = 'Individual Therapy',
+  title,
+  therapistOptions,
 }: BookingFormProps) {
+  const { singleCalendar, therapists } = useBookingMode();
+  const availableTherapists = therapistOptions ?? therapists.map(({ id, name }) => ({ id, name }));
   const [formData, setFormData] = useState({
     name: '',
     email: '',
     phone: '',
-    contactMethod: 'WhatsApp',
-    enquiryType: 'Individual Therapy',
+    contactMethod: 'Email',
+    enquiryType: String(defaultEnquiry),
     message: '',
     therapist: defaultTherapist,
     consent: false
@@ -78,21 +80,21 @@ export default function BookingForm({
 
   if (status === 'success') {
     return (
-      <div className={`${styles.formContainer} ${variant === 'postcard' ? styles.postcard : ''}`}>
-        <div className={styles.successMessage}>
+      <div className={styles.formContainer}>
+        <div className={styles.successMessage} role="status">
           <div className={styles.successIcon}>✓</div>
-          <h2 className={styles.title}>Thank You!</h2>
+          <h2 className={styles.title}>Enquiry sent</h2>
           <p>Your booking inquiry has been recorded successfully.</p>
           <p className={styles.subtitle}>We typically respond within 24-48 hours via your preferred contact method ({formData.contactMethod}).</p>
           <button 
-            className={styles.submitBtn} 
+            className={`site-button ${styles.submitBtn}`}
             onClick={() => {
               setFormData({
                 name: '',
                 email: '',
                 phone: '',
-                contactMethod: 'WhatsApp',
-                enquiryType: 'Individual Therapy',
+                contactMethod: 'Email',
+                enquiryType: String(defaultEnquiry),
                 message: '',
                 therapist: defaultTherapist,
                 consent: false
@@ -100,7 +102,7 @@ export default function BookingForm({
               setStatus('idle');
             }}
           >
-            Submit Another Inquiry
+            Send another enquiry
           </button>
         </div>
       </div>
@@ -108,9 +110,9 @@ export default function BookingForm({
   }
 
   return (
-    <div className={`${styles.formContainer} ${variant === 'postcard' ? styles.postcard : ''}`}>
-      <h2 className={styles.title}>{variant === 'postcard' ? 'Tell us what you need' : 'Book a Session'}</h2>
-      <p className={styles.subtitle}>Fill out this form to request a consultation. We will get in touch with you shortly.</p>
+    <div className={styles.formContainer}>
+      {title ? <h3 className={styles.title}>{title}</h3> : <h2 className={styles.title}>Book a session</h2>}
+
       
       <form className={styles.form} onSubmit={handleSubmit}>
         <div className={styles.formGroup}>
@@ -118,7 +120,8 @@ export default function BookingForm({
           <input 
             type="text" 
             id="name" 
-            name="name" 
+            name="name"
+            autoComplete="name"
             required 
             placeholder="Your name"
             className={styles.input}
@@ -133,7 +136,8 @@ export default function BookingForm({
             <input 
               type="email" 
               id="email" 
-              name="email" 
+              name="email"
+              autoComplete="email"
               required 
               placeholder="your.email@example.com"
               className={styles.input}
@@ -142,11 +146,13 @@ export default function BookingForm({
             />
           </div>
           <div className={styles.formGroup}>
-            <label className={styles.label} htmlFor="phone">Phone Number</label>
+            <label className={styles.label} htmlFor="phone">Phone number{formData.contactMethod === 'WhatsApp' ? ' *' : ''}</label>
             <input 
               type="tel" 
               id="phone" 
-              name="phone" 
+              name="phone"
+              autoComplete="tel"
+              required={formData.contactMethod === 'WhatsApp'}
               placeholder="e.g. +91 98765 43210"
               className={styles.input}
               value={formData.phone}
@@ -174,29 +180,28 @@ export default function BookingForm({
               name="enquiryType"
               labelId="enquiryTypeLabel"
               value={formData.enquiryType}
-              options={[
-                { value: 'Individual Therapy', label: 'Individual Therapy' },
-                { value: 'Couples Therapy', label: 'Couples Therapy' },
-                { value: 'EAP', label: 'Employee Assistance (EAP)' },
-                { value: 'Workshop/Training', label: 'Workshop/Training Enquiry' },
-              ]}
+              options={serviceLinks.map(({ title, enquiry }) => ({ value: enquiry, label: title }))}
               onValueChange={(enquiryType) => setFormData((prev) => ({ ...prev, enquiryType }))}
             />
           </div>
         </div>
 
-        <div className={styles.formGroup}>
-          <label className={styles.label} id="therapistLabel" htmlFor="therapist">Preferred Therapist</label>
-          <Select
-            id="therapist"
-            name="therapist"
-            labelId="therapistLabel"
-            value={formData.therapist}
-            options={therapistOptions.map((option) => ({ value: option.slug, label: option.name }))}
-            onValueChange={(therapist) => setFormData((prev) => ({ ...prev, therapist }))}
-            disabled={therapistOptions.length < 2}
-          />
-        </div>
+        {!singleCalendar && availableTherapists.length > 0 && (
+          <div className={styles.formGroup}>
+            <label className={styles.label} id="therapistLabel" htmlFor="therapist">Preferred Therapist</label>
+            <Select
+              id="therapist"
+              name="therapist"
+              labelId="therapistLabel"
+              value={formData.therapist}
+              options={[
+                { value: 'any', label: 'No preference' },
+                ...availableTherapists.map(({ id, name }) => ({ value: id, label: name })),
+              ]}
+              onValueChange={(therapist) => setFormData((prev) => ({ ...prev, therapist }))}
+            />
+          </div>
+        )}
 
         <div className={styles.formGroup}>
           <label className={styles.label} htmlFor="message">Message / Preferences</label>
@@ -229,17 +234,17 @@ export default function BookingForm({
         </div>
 
         {status === 'error' && (
-          <p style={{ color: '#d93025', fontSize: '0.9rem', fontWeight: 600 }}>
+          <p className={styles.error} role="alert">
             {errorMessage}
           </p>
         )}
 
         <button 
           type="submit" 
-          className={styles.submitBtn} 
+          className={`site-button ${styles.submitBtn}`}
           disabled={status === 'submitting'}
         >
-          {status === 'submitting' ? 'Submitting...' : 'Send Inquiry'}
+          {status === 'submitting' ? 'Submitting...' : 'Send enquiry'}
         </button>
       </form>
     </div>

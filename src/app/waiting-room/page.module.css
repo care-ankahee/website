@@ -36,6 +36,9 @@
 }
 
 .tabBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
   background: white;
   border: 2px solid var(--border-color);
   padding: 0.75rem 1.5rem;
@@ -392,6 +395,8 @@
 }
 
 .cloud {
+  border: 0;
+  background: transparent;
   position: absolute;
   cursor: pointer;
   animation: float 25s linear infinite;
@@ -506,8 +511,10 @@
   height: 30px;
 }
 
-.morphedEmoji {
-  font-size: 3rem;
+.cloudShape { display: grid; justify-items: center; }
+
+.cloudShape > svg {
+  color: var(--accent-ink);
   animation: pop 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
 }
 

@@ -1,5 +1,9 @@
+import WhatsAppIcon from '@/components/WhatsAppIcon';
+import LinkedInIcon from '@/components/LinkedInIcon';
+import { Mail } from 'lucide-react';
 import React from 'react';
 import Link from 'next/link';
+import { consultationHref, contact, serviceLinks } from '@/data/site';
 import styles from './Footer.module.css';
 
 export default function Footer() {
@@ -26,6 +30,7 @@ export default function Footer() {
           <h3 className={styles.columnTitle}>Explore</h3>
           <ul className={styles.linksList}>
             <li><Link href="/" className={styles.link}>Home</Link></li>
+            <li><Link href="/about" className={styles.link}>About</Link></li>
             <li><Link href="/therapist/reetika-shah" className={styles.link}>Reetika Shah</Link></li>
             <li><Link href="/therapist/manvi-jain" className={styles.link}>Manvi Jain</Link></li>
             <li><Link href="/waiting-room" className={styles.link}>The Waiting Room</Link></li>
@@ -36,17 +41,20 @@ export default function Footer() {
         <div>
           <h3 className={styles.columnTitle}>Services</h3>
           <ul className={styles.linksList}>
-            <li><Link href="/#services" className={styles.link}>Individual Therapy</Link></li>
-            <li><Link href="/#services" className={styles.link}>Couples Therapy</Link></li>
-            <li><Link href="/#services" className={styles.link}>Workshops & Trainings</Link></li>
-            <li><Link href="/#services" className={styles.link}>Employee Assistance (EAP)</Link></li>
+            {serviceLinks.map(({ slug, title }) => (
+              <li key={slug}><Link href={`/services/${slug}`} className={styles.link}>{title}</Link></li>
+            ))}
+            <li><Link href="/services#training-programmes" className={styles.link}>Training Programmes</Link></li>
           </ul>
         </div>
 
         <div>
           <h3 className={styles.columnTitle}>Contact</h3>
           <div className={styles.contactInfo}>
-            <p><strong>Email:</strong> <a href="mailto:care@ankahee.in" className={styles.link}>care@ankahee.in</a></p>
+            <a href={`mailto:${contact.email}`} className={styles.link}><Mail size={18} strokeWidth={1.8} aria-hidden="true" />{contact.email}</a>
+            <a href={contact.whatsapp} className={styles.link}><WhatsAppIcon />WhatsApp {contact.phone}</a>
+            <a href={contact.linkedin} className={styles.link}><LinkedInIcon />LinkedIn</a>
+            <Link href={consultationHref} className={styles.link}>Request a consultation</Link>
             <p><strong>Locations:</strong> Online Only (Across India)</p>
             <p><strong>Consultation Hours:</strong> 6 Days a Week (Except Wednesdays)</p>
             <p><strong>Response Time:</strong> 24-48 Hours</p>

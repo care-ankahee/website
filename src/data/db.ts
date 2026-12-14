@@ -1,3 +1,5 @@
+import { individualSessionFee } from "./site";
+
 export interface Therapist {
   slug: string;
   name: string;
@@ -89,7 +91,7 @@ export const therapists: Therapist[] = [
     services: ['Individual Therapy', 'Couples Therapy'],
     availability: 'Weekdays and Weekends (12 - 8 pm)',
     email: 'reetikashah@ankahee.in',
-    fees: '1200 INR for Students || 1500 INR for Professionals || Sliding scale/Discounts available on inquiry',
+    fees: individualSessionFee,
     bookingFlow: 'WhatsApp/Email -> Consent Form -> Booking Link',
     bookingLinkText: 'Book via WhatsApp or Email'
   },
@@ -132,7 +134,7 @@ export const therapists: Therapist[] = [
     services: ['Individual Therapy', 'Employee Assistance Programmes (EAP)', 'Workshops & Trainings'],
     availability: 'On Enquiry',
     email: 'manvijain@ankahee.in',
-    fees: '1200 - 1500 INR (Session packages and sliding scale available)',
+    fees: individualSessionFee,
     bookingFlow: 'WhatsApp/Email --> Booking Form --> Google Calendar',
     bookingLinkText: 'Inquire via WhatsApp'
   }
@@ -389,52 +391,4 @@ export const scavengerHuntFeedback = [
   "Tiny things count too.",
   "Connecting with your space brings you back to the present.",
   "A gentle reminder: you are here in this moment."
-];
-
-export const cloudShapes = [
-  { name: 'Elephant', emoji: '🐘' },
-  { name: 'Cat', emoji: '🐱' },
-  { name: 'Dog', emoji: '🐶' },
-  { name: 'Bird', emoji: '🐦' },
-  { name: 'Dinosaur', emoji: '🦖' },
-  { name: 'Whale', emoji: '🐋' },
-  { name: 'Tree', emoji: '🌳' },
-  { name: 'Cupcake', emoji: '🧁' },
-  { name: 'Balloon', emoji: '🎈' },
-  { name: 'Snail', emoji: '🐌' }
-];
-
-export const faqData = [
-  {
-    q: "What is the difference between a counselling psychologist and a psychiatrist?",
-    a: "Counselling psychologists focus on psychotherapy, talk therapy, understanding emotional patterns, relationships, and coping strategies. Psychiatrists are medical doctors who specialise in diagnosing mental health conditions and primarily prescribe medications."
-  },
-  {
-    q: "Do I need to have a specific problem to start therapy?",
-    a: "No, you don't. While many people start therapy to deal with crises, anxiety, or relationship issues, others start to understand themselves better, process life changes, or have a safe space to reflect. Your struggles don't have to be 'severe enough' to deserve care."
-  },
-  {
-    q: "How should I prepare for my first session?",
-    a: "You don't need to prepare anything! You don't need a summary of your life or a list of goals. Just show up as you are. We will figure out where to start together, at a pace that feels comfortable to you."
-  },
-  {
-    q: "How often will we meet?",
-    a: "Typically, sessions are weekly or once in two weeks, especially in the beginning. This helps build momentum and trust. We will review this regularly based on what works best for your schedule, energy, and goals."
-  },
-  {
-    q: "How many sessions will I need?",
-    a: "This varies greatly. Some patterns can be mapped and worked through in 8-12 sessions, while deeper trauma, grief, or personal growth work might take several months or longer. You can stop whenever you feel ready."
-  },
-  {
-    q: "Is online therapy effective?",
-    a: "Yes, online therapy has been shown to be highly effective. It allows you to access support from the comfort of your own safe space, removes travel barriers, and makes sessions easier to fit into a busy schedule."
-  },
-  {
-    q: "What if I don't feel like my therapist is the right fit for me?",
-    a: "Fit is the most important factor in therapy. If you feel we aren't a good fit, we encourage you to share this. We can adjust our approach, or we are happy to help refer you to another professional who might suit you better."
-  },
-  {
-    q: "Can I stop therapy whenever I feel ready?",
-    a: "Absolutely. Therapy is voluntary, and you are in the driver's seat. We recommend having a closing session to reflect on your journey, consolidate what you've learned, and say a proper goodbye, but the choice is always yours."
-  }
 ];
