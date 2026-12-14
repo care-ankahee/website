@@ -5,6 +5,13 @@
   background: var(--surface-sand);
 }
 
+.compact {
+  margin-top: 0;
+  padding: 1rem;
+}
+.compact .intro h2 { font-size: clamp(1.35rem, 2.3vw, 1.85rem); line-height: 1.12; }
+.compact .intro > p:last-child { margin-top: 0.45rem; font-size: 0.9rem; line-height: 1.45; }
+
 .intro {
   max-width: 46rem;
   margin-inline: auto;
@@ -32,7 +39,9 @@
   height: 520px;
   margin: 0.75rem auto 0;
 }
+.compact .canvas { height: 350px; margin-top: 0.4rem; }
 .canvas :global(.react-flow) { background: transparent; }
+.canvas :global(.react-flow__attribution) { display: none; }
 .canvas :global(.react-flow__handle) {
   width: 6px;
   height: 6px;
@@ -49,6 +58,10 @@
   border-radius: 15px;
   background: var(--card-bg);
 }
+.compact .node { width: 150px; min-height: 88px; padding: 0.6rem; }
+.compact .stepHeading { gap: 0.45rem; }
+.compact .stepHeading h4 { font-size: 0.88rem; }
+.compact .node p { font-size: 0.75rem; }
 .stepHeading {
   display: flex;
   align-items: center;

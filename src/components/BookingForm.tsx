@@ -146,13 +146,13 @@ export default function BookingForm({
             />
           </div>
           <div className={styles.formGroup}>
-            <label className={styles.label} htmlFor="phone">Phone number{formData.contactMethod === 'WhatsApp' ? ' *' : ''}</label>
+            <label className={styles.label} htmlFor="phone">Phone number *</label>
             <input 
               type="tel" 
               id="phone" 
               name="phone"
               autoComplete="tel"
-              required={formData.contactMethod === 'WhatsApp'}
+              required
               placeholder="e.g. +91 98765 43210"
               className={styles.input}
               value={formData.phone}

@@ -43,16 +43,25 @@ export default async function ServicePage({ params }: Props) {
             <div className={styles.introduction}>
               <div className={styles.prose}>
                 <h1 id="service-title">{service.title}</h1>
-                {service.intro.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
-                {service.introList && <ul>{service.introList.map((line) => <li key={line}>{line}</li>)}</ul>}
-                {service.introEnd && <p>{service.introEnd}</p>}
-              </div>
-              <aside className={styles.details} aria-label="Service details">
-                <ul>{service.details.map((detail) => <li key={detail}>{detail}</li>)}</ul>
-                {isIndividual ? <BookSessionButton>{service.cta}</BookSessionButton> : (
-                  <Link href={couplesHref ?? '#service-enquiry'} className="site-button">{service.cta}</Link>
+                <p>{service.intro[0]}</p>
+                {(service.intro.length > 1 || service.introList || service.introEnd) && (
+                  <details className={styles.moreIntro}>
+                    <summary>Read more about this approach</summary>
+                    {service.intro.slice(1).map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
+                    {service.introList && <ul>{service.introList.map((line) => <li key={line}>{line}</li>)}</ul>}
+                    {service.introEnd && <p>{service.introEnd}</p>}
+                  </details>
                 )}
-              </aside>
+              </div>
+              <div className={styles.heroAside}>
+                <ServiceCycleFlow cycle={service.cycle} compact />
+                <aside className={styles.details} aria-label="Service details">
+                  <ul>{service.details.map((detail) => <li key={detail}>{detail}</li>)}</ul>
+                  {isIndividual ? <BookSessionButton>{service.cta}</BookSessionButton> : (
+                    <Link href={couplesHref ?? '#service-enquiry'} className="site-button">{service.cta}</Link>
+                  )}
+                </aside>
+              </div>
             </div>
           </div>
         </section>
@@ -83,12 +92,6 @@ export default async function ServicePage({ params }: Props) {
               </li>
             ))}
           </ul>
-        </section>
-
-        <section className={styles.cycleSection}>
-          <div className={styles.wrap}>
-            <ServiceCycleFlow cycle={service.cycle} />
-          </div>
         </section>
 
         <section className={styles.process} aria-labelledby="process-title">

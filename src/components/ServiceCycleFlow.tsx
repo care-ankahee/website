@@ -57,6 +57,15 @@ const layout = [
   { x: 10, y: 102, incoming: Position.Bottom, outgoing: Position.Right },
 ] as const;
 
+const compactLayout = [
+  { x: 112, y: 4, incoming: Position.Left, outgoing: Position.Right },
+  { x: 292, y: 64, incoming: Position.Left, outgoing: Position.Bottom },
+  { x: 292, y: 190, incoming: Position.Top, outgoing: Position.Left },
+  { x: 112, y: 250, incoming: Position.Right, outgoing: Position.Left },
+  { x: -68, y: 190, incoming: Position.Right, outgoing: Position.Top },
+  { x: -68, y: 64, incoming: Position.Bottom, outgoing: Position.Right },
+] as const;
+
 function CycleStepNode({ data }: NodeProps<CycleNode>) {
   const Icon = icons[data.icon];
 
@@ -75,14 +84,15 @@ function CycleStepNode({ data }: NodeProps<CycleNode>) {
 
 const nodeTypes = { cycleStep: CycleStepNode };
 
-export default function ServiceCycleFlow({ cycle }: { cycle: ServiceCycle }) {
+export default function ServiceCycleFlow({ cycle, compact = false }: { cycle: ServiceCycle; compact?: boolean }) {
+  const positions = compact ? compactLayout : layout;
   const nodes: CycleNode[] = cycle.steps.map((step, index) => ({
     id: `step-${index}`,
     type: 'cycleStep',
-    position: { x: layout[index].x, y: layout[index].y },
-    data: { ...step, incoming: layout[index].incoming, outgoing: layout[index].outgoing },
-    sourcePosition: layout[index].outgoing,
-    targetPosition: layout[index].incoming,
+    position: { x: positions[index].x, y: positions[index].y },
+    data: { ...step, incoming: positions[index].incoming, outgoing: positions[index].outgoing },
+    sourcePosition: positions[index].outgoing,
+    targetPosition: positions[index].incoming,
   }));
   const edges: Edge[] = cycle.steps.map((_, index) => ({
     id: `step-${index}-to-${(index + 1) % cycle.steps.length}`,
@@ -94,7 +104,7 @@ export default function ServiceCycleFlow({ cycle }: { cycle: ServiceCycle }) {
   }));
 
   return (
-    <section className={styles.cycle} aria-labelledby="service-cycle-title">
+    <section className={`${styles.cycle} ${compact ? styles.compact : ''}`} aria-labelledby="service-cycle-title">
       <div className={styles.intro}>
         <p className={styles.eyebrow}>{cycle.eyebrow}</p>
         <h2 id="service-cycle-title">{cycle.title}</h2>

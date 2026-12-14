@@ -61,8 +61,8 @@ export async function POST(request: Request) {
   const message = text(payload.message);
 
   if (!name || name.length > 120 || email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ||
-      phone.length > 50 || message.length > 1000 || !consent) {
-    return NextResponse.json({ success: false, error: 'Please add your name and email and consent to being contacted.' }, { status: 400 });
+      !phone || phone.length > 50 || message.length > 1000 || !consent) {
+    return NextResponse.json({ success: false, error: 'Please add your name, email, mobile number and consent to being contacted.' }, { status: 400 });
   }
 
   const newLead = {

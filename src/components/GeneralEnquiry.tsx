@@ -60,7 +60,7 @@ export default function GeneralEnquiry() {
         <label>Full name<input name="name" autoComplete="name" required maxLength={120} /></label>
         <label>Email address<input name="email" type="email" autoComplete="email" required maxLength={254} /></label>
       </div>
-      <label>Phone number (optional)<input name="phone" type="tel" autoComplete="tel" maxLength={50} /></label>
+      <label>Phone number *<input name="phone" type="tel" autoComplete="tel" required maxLength={50} /></label>
       <label htmlFor="enquiry-message">Message (optional)</label>
       <textarea id="enquiry-message" name="message" rows={3} maxLength={1000} aria-describedby="enquiry-message-hint" />
       <p id="enquiry-message-hint" className={styles.hint}>A short enquiry is enough. Keep personal health details private.</p>

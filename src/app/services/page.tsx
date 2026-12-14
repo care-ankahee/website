@@ -26,14 +26,22 @@ export default async function ServicesPage() {
         </section>
 
         <section className={styles.directory} aria-labelledby="directory-title">
-          <h2 id="directory-title" className="sticky-section-intro">How we can work together</h2>
+          <div className={styles.directoryIntro}>
+            <p className={styles.eyebrow}>Start where you are</p>
+            <h2 id="directory-title">How we can work together</h2>
+            <p className={styles.directoryLead}>Choose the kind of support that feels closest to what you need right now. We can help you find the right next step if you are unsure.</p>
+            <Link className="site-link" href={consultationHref}>Talk to us about finding a fit</Link>
+          </div>
           <ServiceDirectory />
         </section>
 
         <section className={styles.training} id="training-programmes" aria-labelledby="training-title">
-          <h2 id="training-title">Training Programmes</h2>
-          <p>Experiential training for students, early-career mental health professionals, and organisations on counselling microskills, therapeutic relationships, and reflective practice.</p>
-          <Link className="site-link" href={consultationHref}>Enquire about training</Link>
+          <div className={styles.trainingCopy}>
+            <p className={styles.eyebrow}>For mental health professionals</p>
+            <h2 id="training-title">Learning that returns to practice</h2>
+            <p>Experiential training for students, early-career mental health professionals, and organisations on counselling microskills, therapeutic relationships, and reflective practice.</p>
+            <Link className="site-link" href={consultationHref}>Enquire about training</Link>
+          </div>
           <ServiceCycleFlow cycle={therapistPracticeCycle} />
         </section>
 

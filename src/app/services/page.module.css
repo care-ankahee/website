@@ -3,15 +3,24 @@
 .hero h1 { font-size: clamp(2.2rem, 5.5vw, 4.75rem); letter-spacing: -0.045em; line-height: 1; }
 .hero p { margin-top: 1.25rem; max-width: 42ch; font-size: clamp(1.15rem, 2vw, 1.5rem); color: var(--muted); }
 .hero .wrap { animation: arrive 360ms ease-out both; }
-.directory { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: clamp(1.5rem, 6vw, 6rem); padding-block: clamp(2rem, 5vw, 3.8rem); }
+.directory { display: grid; grid-template-columns: minmax(13rem, 0.72fr) minmax(0, 1.28fr); gap: clamp(2rem, 6vw, 5.5rem); padding-block: clamp(2.5rem, 6vw, 5rem); }
 .directory h2, .training h2, .reflections h2, .contact h2 { max-width: 18ch; font-size: clamp(2rem, 4vw, 3.35rem); text-wrap: balance; }
-.training, .reflections { padding-block: 2.25rem; border-top: 1px solid var(--border-color); }
-.training p { max-width: 60ch; margin-top: 0.8rem; color: var(--muted); }
+.directoryIntro { align-self: start; }
+.eyebrow { color: var(--accent-ink); font-size: 0.78rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
+.directoryIntro h2, .trainingCopy h2 { margin-top: 0.4rem; }
+.directoryLead { max-width: 30ch; margin-top: 1rem; color: var(--muted); }
+.directoryIntro .site-link, .trainingCopy .site-link { margin-top: 1.15rem; }
+.training, .reflections { padding-block: clamp(2.5rem, 5vw, 4.25rem); border-top: 1px solid var(--border-color); }
+.training { display: grid; grid-template-columns: minmax(13rem, 0.72fr) minmax(0, 1.28fr); gap: clamp(2rem, 6vw, 5.5rem); align-items: start; }
+.trainingCopy p:not(.eyebrow) { max-width: 38ch; margin-top: 1rem; color: var(--muted); }
 .reflections blockquote { max-width: 60ch; margin-top: 1rem; padding-left: 1.25rem; border-left: 2px solid var(--rose); color: var(--muted); }
 .reflections details { margin-top: 1rem; }
 .reflections summary { min-height: 44px; padding-block: 0.6rem; cursor: pointer; color: var(--accent-ink); }
 .reflections ul { list-style: none; }
 .contact { padding-block: clamp(2rem, 4vw, 3.6rem); background: var(--surface-sand); }
 .contact .wrap { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1.5rem; }
-@media (max-width: 760px) { .directory { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 760px) {
+  .directory, .training { grid-template-columns: minmax(0, 1fr); gap: 1.8rem; }
+  .directoryLead, .trainingCopy p:not(.eyebrow) { max-width: 56ch; }
+}
 @keyframes arrive { from { opacity: 0; transform: translateY(7px); } }

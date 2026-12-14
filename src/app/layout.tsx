@@ -28,6 +28,10 @@ export const metadata: Metadata = {
   title: 'Ankahee — Online Therapy & Counselling',
   description: 'At Ankahee, we offer online individual and couples therapy across India, supporting people through anxiety, relationship concerns, grief, trauma, and life transitions.',
   keywords: ['online therapy india', 'counselling psychology', 'reetika shah therapist', 'manvi jain therapist', 'IFS therapy india', 'CAT therapy india', 'couples counselling', 'mental health support'],
+  icons: {
+    icon: [{ url: '/short-logo.png', type: 'image/png' }],
+    apple: '/short-logo.png',
+  },
   other: { 'page-type': 'service', 'site-kind': 'other' },
 };
 

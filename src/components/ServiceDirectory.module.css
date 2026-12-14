@@ -9,7 +9,7 @@
   display: flex;
   align-items: center;
   gap: 1rem;
-  padding: clamp(1.15rem, 3vw, 1.85rem) 0.6rem;
+  padding: clamp(0.95rem, 2vw, 1.3rem) 0.6rem;
 }
 
 .serviceIcon {
@@ -24,7 +24,7 @@
 }
 .copy { flex: 1; }
 .link h3 { font-size: clamp(1.22rem, 2.25vw, 1.65rem); }
-.link p { margin-top: 0.4rem; max-width: 58ch; color: var(--muted); font-size: 1rem; }
+.link p { margin-top: 0.25rem; max-width: 58ch; color: var(--muted); font-size: 0.94rem; line-height: 1.45; }
 .link svg { flex: none; color: var(--accent-ink); transition: transform var(--transition-fast); }
 .link:focus-visible { background: var(--surface-pink); }
 
