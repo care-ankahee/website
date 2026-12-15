@@ -47,4 +47,17 @@ Ankahee uses the public booking endpoints for one FlowNext therapist organizatio
 | `CRM_REETIKA_THERAPIST_ID`, `CRM_MANVI_THERAPIST_ID` | Optional public team IDs for matching members to their existing Ankahee profiles. Without these, a unique matching display name is used |
 | `CRM_ADMIN_PORTAL_URL` | HTTPS URL of the existing admin portal for the `/admin` shortcut |
 
-The chooser displays the website’s therapist profiles independently of FlowNext. The profile calendar uses FlowNext to resolve that therapist and load appointment times. Booking requests include the visitor’s name, WhatsApp number, and the email address required by FlowNext for the calendar invitation. The lead is assigned to the therapist identified by the slots API. The team handles confirmation in **Bookings → Requests**. General enquiries go to the organization inbox without an assignee or a slot. Couples counselling uses Reetika’s enquiry link.
+The website calls its own server routes; the FlowNext base URL and organization identifier remain server-side.
+
+| Landing-site route | Purpose |
+| --- | --- |
+| `GET /api/booking/team` | Returns active public therapist profiles and calendar availability for the chooser |
+| `GET /api/booking/{therapist}?date=YYYY-MM-DD` | Loads slots for the selected therapist (or organization calendar) |
+| `POST /api/booking/{therapist}` | Creates a lead with the selected slot and server-verified therapist assignment |
+| `POST /api/booking` | Saves a general enquiry and assigns it only when a therapist was selected |
+
+The public chooser shows profile photos, descriptions, and approved social links. Members without a connected calendar are shown as unavailable for online booking and can still be contacted through the general enquiry form. Booking calendars start on today’s date in `Asia/Kolkata`, including when the page was statically generated earlier.
+
+Booking requests include the visitor’s name, WhatsApp number, and the email address required for the calendar invitation. The lead is assigned to the therapist identified by the slots API. The team handles confirmation in **Bookings → Requests**. General enquiries go to the organization inbox without an assignee or a slot. Couples counselling uses Reetika’s enquiry link.
+
+Page navigation uses the browser’s View Transitions API where supported, with a subtle fade and short rise. In-page links scroll smoothly; both effects are disabled for visitors who prefer reduced motion.

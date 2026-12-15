@@ -66,9 +66,9 @@ export default function BookingCalendar({ initialDate, selected, disabled, busy,
               key={value}
               className={styles.day}
               data-day={day}
-              aria-label={dayLabel.format(new Date(`${value}T00:00:00Z`))}
+              aria-label={`${dayLabel.format(new Date(`${value}T00:00:00Z`))}${value === today ? ', today' : ''}`}
               aria-current={value === today ? 'date' : undefined}
-              aria-pressed={!disabled && selected === value}
+              aria-pressed={selected === value}
               disabled={disabled || busy || value < today || value > lastDay}
               tabIndex={focusDay === value ? 0 : -1}
               onFocus={() => setFocusDay(value)}

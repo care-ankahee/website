@@ -79,7 +79,7 @@ export default function Header() {
           </svg>
         </button>
 
-        <nav id="primary-navigation" aria-label="Main navigation" data-lenis-prevent className={styles.nav} data-open={mobileOpen}>
+        <nav id="primary-navigation" aria-label="Main navigation" className={styles.nav} data-open={mobileOpen}>
           <Link href="/" className={styles.navLink} aria-current={pathname === '/' ? 'page' : undefined} onClick={closeNavigation}>Home</Link>
 
           <div className={styles.dropdown}>

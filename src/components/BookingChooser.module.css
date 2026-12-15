@@ -44,6 +44,7 @@
   gap: 0.8rem 1rem;
   padding-block: 1.05rem;
   border-top: 1px solid var(--border-color);
+  transition: transform var(--transition-fast);
 }
 .therapistWithoutPortrait { grid-template-columns: minmax(0, 1fr); }
 .therapist:last-child { padding-bottom: 0; }
@@ -54,6 +55,32 @@
   padding-block: 1rem 0;
   border-top: 1px solid var(--border-color);
 }
+.loadingState {
+  display: grid;
+  gap: 0.9rem;
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--border-color);
+}
+.loadingLabel { color: var(--muted); }
+.skeletonList { display: grid; gap: 0; list-style: none; }
+.skeletonTherapist {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr);
+  gap: 0.9rem;
+  padding-block: 0.95rem;
+  border-top: 1px solid var(--border-color);
+}
+.skeletonPortrait, .skeletonLine {
+  display: block;
+  background: linear-gradient(100deg, var(--surface-sand) 25%, var(--surface-pink) 45%, var(--surface-sand) 65%);
+  background-size: 240% 100%;
+  animation: shimmer 1.45s ease-in-out infinite;
+}
+.skeletonPortrait { width: 64px; aspect-ratio: 1; border-radius: 9px; }
+.skeletonCopy { display: grid; align-content: center; gap: 0.5rem; }
+.skeletonLine { width: min(13rem, 80%); height: 0.85rem; border-radius: 999px; }
+.skeletonLineShort { width: min(9rem, 58%); height: 0.7rem; }
+.skeletonLineButton { width: 6.8rem; height: 2rem; margin-top: 0.15rem; border-radius: 6px; }
 .retry {
   min-height: 44px;
   padding: 0.5rem 0.75rem;
@@ -63,22 +90,36 @@
   color: inherit;
   cursor: pointer;
 }
-.portrait {
-  width: clamp(50px, 14vw, 80px);
-  height: auto;
+.portraitFrame {
+  position: relative;
+  width: clamp(56px, 14vw, 80px);
   aspect-ratio: 1;
+  overflow: hidden;
   border-radius: 8px;
-  object-fit: cover;
   outline: 1px solid oklch(0 0 0 / 0.1);
   outline-offset: -1px;
 }
+.portrait { object-fit: cover; transition: transform var(--transition-normal); }
 
 .therapist h3 { font-size: 1.24rem; }
 .role { margin-top: 0.16rem; font-size: 0.87rem; font-weight: 600; color: var(--accent-ink); }
-.description { margin-top: 0.4rem; font-size: 0.95rem; line-height: 1.45; color: var(--muted); }
+.description { margin-top: 0.4rem; font-size: 1rem; line-height: 1.45; color: var(--muted); }
 .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.15rem 0.8rem; margin-top: 0.65rem; }
-.actions a:first-child { gap: 0.4rem; padding-inline: 0.65rem; font-size: 0.9rem; }
-.actions a:last-child { font-size: 0.95rem; }
+.actions a:first-child { gap: 0.4rem; padding-inline: 0.8rem; font-size: 1rem; }
+.actions a:last-child { font-size: 1rem; }
+.socials { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.55rem; list-style: none; }
+.socials a { display: inline-flex; align-items: center; min-height: 44px; padding: 0.25rem 0.75rem; border: 1px solid var(--border-color); border-radius: 999px; color: var(--accent-ink); font-size: 0.82rem; }
+.unavailable { align-self: center; color: var(--muted); font-size: 1rem; }
 
-@media (hover: hover) { .close:hover { background: var(--surface-pink); } }
+@media (hover: hover) {
+  .close:hover { background: var(--surface-pink); }
+  .therapist:has(.site-button:hover) { transform: translateY(-2px); }
+  .therapist:has(.site-button:hover) .portrait { transform: scale(1.03); }
+  .socials a:hover { background: var(--surface-pink); }
+}
 @keyframes enter { from { opacity: 0; transform: translateY(5px); } }
+@keyframes shimmer { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .therapist, .portrait, .skeletonPortrait, .skeletonLine { transition: none; animation: none; }
+}

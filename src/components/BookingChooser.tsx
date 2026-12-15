@@ -12,10 +12,12 @@ import styles from './BookingChooser.module.css';
 export type BookableTherapist = {
   id: string;
   name: string;
+  connected: boolean;
   role?: string;
   headshot?: string;
   description?: string;
   profileSlug?: string;
+  socialLinks?: Record<string, string>;
 };
 
 const BookingMode = createContext<{
@@ -33,6 +35,18 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
+function safePublicUrl(value: unknown) {
+  if (typeof value !== 'string') return undefined;
+  try {
+    const url = new URL(value);
+    const localHost = ['localhost', '127.0.0.1', '[::1]'].includes(url.hostname);
+    if ((url.protocol !== 'https:' && !(localHost && url.protocol === 'http:')) || url.username || url.password) return undefined;
+    return url.href;
+  } catch {
+    return undefined;
+  }
+}
+
 function parseBookableTherapists(payload: unknown): BookableTherapist[] | null {
   if (!Array.isArray(payload)) return null;
   const parsed: BookableTherapist[] = [];
@@ -42,12 +56,30 @@ function parseBookableTherapists(payload: unknown): BookableTherapist[] | null {
         typeof member.full_name !== 'string' || !member.full_name.trim() || typeof member.calendar_connected !== 'boolean') {
       return null;
     }
-    if (member.calendar_connected) parsed.push({ id: String(member.id), name: member.full_name.trim() });
+    const socialLinks: Record<string, string> = {};
+    if (isRecord(member.social_links)) {
+      for (const [key, value] of Object.entries(member.social_links)) {
+        if (!/^[a-z0-9][a-z0-9_]{0,39}$/.test(key)) continue;
+        const url = safePublicUrl(value);
+        if (url) socialLinks[key] = url;
+      }
+    }
+
+    parsed.push({
+      id: String(member.id),
+      name: member.full_name.trim(),
+      connected: member.calendar_connected,
+      headshot: safePublicUrl(
+        member.profile_photo_url ?? member.profilePhotoUrl ?? member.photo_url ?? member.avatar_url,
+      ),
+      description: typeof member.description === 'string' ? member.description.trim() || undefined : undefined,
+      socialLinks: Object.keys(socialLinks).length ? socialLinks : undefined,
+    });
   }
   return parsed;
 }
 
-async function fetchBookableTeam(signal?: AbortSignal) {
+async function fetchPublicTeam(signal?: AbortSignal) {
   const response = await fetch('/api/booking/team', { cache: 'no-store', signal });
   if (!response.ok) throw new Error('Unable to load public therapist choices');
   const parsed = parseBookableTherapists(await response.json());
@@ -68,7 +100,7 @@ export function BookingChooser({ children, therapists, singleCalendar, teamEnabl
   const navigating = useRef(false);
   const calendarPath = useRef<string>(null);
   const pathname = usePathname();
-  const [bookableTherapists, setBookableTherapists] = useState(therapists);
+  const [publicTherapists, setPublicTherapists] = useState(therapists);
   const [teamState, setTeamState] = useState<'idle' | 'loading' | 'ready' | 'error'>(teamEnabled ? 'idle' : 'ready');
   const teamRequestInFlight = useRef(false);
   useEffect(() => {
@@ -83,10 +115,10 @@ export function BookingChooser({ children, therapists, singleCalendar, teamEnabl
     teamRequestInFlight.current = true;
     setTeamState('loading');
     try {
-      setBookableTherapists(await fetchBookableTeam());
+      setPublicTherapists(await fetchPublicTeam());
       setTeamState('ready');
     } catch {
-      setBookableTherapists([]);
+      setPublicTherapists([]);
       setTeamState('error');
     } finally {
       teamRequestInFlight.current = false;
@@ -98,14 +130,14 @@ export function BookingChooser({ children, therapists, singleCalendar, teamEnabl
     const controller = new AbortController();
     let active = true;
     teamRequestInFlight.current = true;
-    void fetchBookableTeam(controller.signal).then((team) => {
+    void fetchPublicTeam(controller.signal).then((team) => {
       if (active) {
-        setBookableTherapists(team);
+        setPublicTherapists(team);
         setTeamState('ready');
       }
     }).catch(() => {
       if (active) {
-        setBookableTherapists([]);
+        setPublicTherapists([]);
         setTeamState('error');
       }
     }).finally(() => {
@@ -144,14 +176,13 @@ export function BookingChooser({ children, therapists, singleCalendar, teamEnabl
   }
 
   return (
-    <BookingMode.Provider value={{ open, singleCalendar, therapists: bookableTherapists }}>
+    <BookingMode.Provider value={{ open, singleCalendar, therapists: publicTherapists }}>
       {children}
       <dialog
         ref={dialog}
         id={dialogId}
         aria-labelledby="booking-chooser-title"
         className={styles.dialog}
-        data-lenis-prevent
         onClose={restoreFocus}
         onClick={(event) => { if (event.target === event.currentTarget) dialog.current?.close(); }}
       >
@@ -165,7 +196,21 @@ export function BookingChooser({ children, therapists, singleCalendar, teamEnabl
 
           <ul className={styles.therapists} aria-busy={teamState === 'loading' || teamState === 'idle'}>
             {teamEnabled && (teamState === 'loading' || teamState === 'idle') && (
-              <li className={styles.empty} role="status">Checking which therapists have online appointment times…</li>
+              <li className={styles.loadingState} role="status">
+                <span className={styles.loadingLabel}>Checking which therapists have online appointment times…</span>
+                <ul className={styles.skeletonList} aria-hidden="true">
+                  {[1, 2, 3].map((item) => (
+                    <li className={styles.skeletonTherapist} key={item}>
+                      <span className={styles.skeletonPortrait} />
+                      <span className={styles.skeletonCopy}>
+                        <span className={styles.skeletonLine} />
+                        <span className={`${styles.skeletonLine} ${styles.skeletonLineShort}`} />
+                        <span className={`${styles.skeletonLine} ${styles.skeletonLineButton}`} />
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </li>
             )}
             {teamEnabled && teamState === 'error' && <li className={styles.empty}>
               <p role="alert">We couldn’t load therapist choices just now.</p>
@@ -174,35 +219,61 @@ export function BookingChooser({ children, therapists, singleCalendar, teamEnabl
               </Link>
               <button type="button" className={styles.retry} onClick={() => void loadTeam()}>Try again</button>
             </li>}
-            {teamEnabled && teamState === 'ready' && !bookableTherapists.length && <li className={styles.empty}>
+            {teamEnabled && teamState === 'ready' && !publicTherapists.length && <li className={styles.empty}>
               <p role="status">No therapists are available for online booking right now.</p>
               <Link className="site-link" href="/#consultation-form" onNavigate={() => closeForNavigation()}>
                 Contact us instead
               </Link>
               <button type="button" className={styles.retry} onClick={() => void loadTeam()}>Check again</button>
             </li>}
-            {!teamEnabled && !bookableTherapists.length && <li className={styles.empty}>
+            {!teamEnabled && !publicTherapists.length && <li className={styles.empty}>
               <p>Online appointment times are unavailable right now.</p>
               <Link className="site-link" href="/#consultation-form" onNavigate={() => closeForNavigation()}>
                 Contact us instead
               </Link>
             </li>}
-            {teamState === 'ready' && bookableTherapists.map(({ id, name, role, headshot, description, profileSlug }) => {
+            {teamState === 'ready' && publicTherapists.map(({ id, name, connected, role, headshot, description, profileSlug, socialLinks }) => {
               const path = profileSlug ? `/therapist/${profileSlug}` : `/book/${encodeURIComponent(id)}`;
               const availabilityHref = profileSlug
                 ? bookingProfileHref(profileSlug)
                 : `/book/${encodeURIComponent(id)}#booking-form`;
+              const socials = Object.entries(socialLinks ?? {});
               return (
                 <li className={`${styles.therapist} ${!headshot ? styles.therapistWithoutPortrait : ''}`} key={id}>
-                  {headshot && <Image alt="" src={headshot} width={80} height={80} className={styles.portrait} />}
+                  {headshot && (
+                    <div className={styles.portraitFrame}>
+                      <Image alt="" src={headshot} fill sizes="80px" className={styles.portrait} unoptimized />
+                    </div>
+                  )}
                   <div>
                     <h3>{name}</h3>
                     {role && <p className={styles.role}>{role}</p>}
                     {description && <p className={styles.description}>{description}</p>}
+                    {socials.length > 0 && (
+                      <ul className={styles.socials} aria-label={`${name} social links`}>
+                        {socials.map(([network, url]) => (
+                          <li key={network}>
+                            <a href={url} target="_blank" rel="noopener noreferrer"
+                              aria-label={`${name} on ${network.replaceAll('_', ' ')} (opens in a new tab)`}>
+                              {network === 'x' ? 'X' : network.replaceAll('_', ' ').replace(/\b\w/g, (letter) => letter.toUpperCase())}
+                            </a>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
                     <div className={styles.actions}>
-                      <Link className="site-button" href={availabilityHref} onNavigate={() => closeForNavigation(path)} aria-label={`See availability for ${name}`}>
-                        See availability <ArrowRight size={17} strokeWidth={1.8} aria-hidden="true" />
-                      </Link>
+                      {connected ? (
+                        <Link className="site-button" href={availabilityHref} onNavigate={() => closeForNavigation(path)} aria-label={`See availability for ${name}`}>
+                          See availability <ArrowRight size={17} strokeWidth={1.8} aria-hidden="true" />
+                        </Link>
+                      ) : (
+                        <>
+                          <p className={styles.unavailable}>Online booking is unavailable for this therapist.</p>
+                          <Link className="site-link" href="/#consultation-form" onNavigate={() => closeForNavigation()}>
+                            Contact us
+                          </Link>
+                        </>
+                      )}
                       {profileSlug && <Link className="site-link" href={path} onNavigate={() => closeForNavigation()} aria-label={`View more about ${name}`}>View more</Link>}
                     </div>
                   </div>

@@ -1,8 +1,7 @@
 import type { Metadata } from 'next';
 import localFont from 'next/font/local';
-import 'lenis/dist/lenis.css';
 import './globals.css';
-import SmoothScroll from '@/components/SmoothScroll';
+import PageTransition from '@/components/PageTransition';
 import { BookingChooser } from '@/components/BookingChooser';
 import { therapists } from '@/data/db';
 import { getBookingWorkspace } from '@/lib/bookingCrm';
@@ -45,6 +44,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   const bookingTherapists = workspace ? [] : therapists.map(({ slug, name, role, headshot }) => ({
       id: slug,
       name,
+      connected: true,
       role,
       headshot,
       description: bookingDescriptions[slug],
@@ -54,13 +54,12 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html lang="en" data-type="service" className={`${ptSerif.variable} ${firaSans.variable}`}>
       <body>
-        <SmoothScroll />
         <BookingChooser
           singleCalendar={workspace?.therapistOrganization === false}
           teamEnabled={workspace?.therapistOrganization === true}
           therapists={bookingTherapists}
         >
-          {children}
+          <PageTransition>{children}</PageTransition>
         </BookingChooser>
       </body>
     </html>

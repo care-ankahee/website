@@ -39,6 +39,30 @@ function publicMemberId(value: unknown): value is number {
   return typeof value === 'number' && Number.isSafeInteger(value) && value > 0;
 }
 
+function publicUrl(value: unknown) {
+  if (typeof value !== 'string' || !value.trim()) return undefined;
+  try {
+    const url = new URL(value.trim());
+    const localHost = ['localhost', '127.0.0.1', '[::1]'].includes(url.hostname);
+    if ((url.protocol !== 'https:' && !(localHost && url.protocol === 'http:')) || url.username || url.password) return undefined;
+    return url.href;
+  } catch {
+    return undefined;
+  }
+}
+
+function publicSocialLinks(value: unknown) {
+  if (!isRecord(value)) return null;
+  const links: Record<string, string> = {};
+  for (const [rawKey, rawUrl] of Object.entries(value)) {
+    const key = rawKey.trim().toLowerCase().replace(/[\s-]+/g, '_');
+    if (!/^[a-z0-9][a-z0-9_]{0,39}$/.test(key)) continue;
+    const url = publicUrl(rawUrl);
+    if (url) links[key] = url;
+  }
+  return Object.keys(links).length ? links : null;
+}
+
 export function isSlotInstant(value: unknown): value is string {
   return typeof value === 'string' && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})$/.test(value) &&
     Number.isFinite(Date.parse(value));
@@ -55,12 +79,31 @@ export async function getCrmTeam(workspace: Workspace) {
   const payload: unknown = await response.json();
   if (!Array.isArray(payload)) throw new BookingCrmError(502);
 
-  return payload.map((member: unknown) => {
+  return payload.flatMap((member: unknown) => {
     if (!isRecord(member) || !publicMemberId(member.id) ||
-        typeof member.full_name !== 'string' || !member.full_name.trim() || typeof member.calendar_connected !== 'boolean') {
+        typeof member.calendar_connected !== 'boolean') {
       throw new BookingCrmError(502);
     }
-    return { id: member.id, name: member.full_name.trim(), connected: member.calendar_connected };
+    if (member.is_active === false) return [];
+
+    const name = [member.full_name, member.display_name, member.name]
+      .find((value): value is string => typeof value === 'string' && Boolean(value.trim()));
+    if (!name) throw new BookingCrmError(502);
+
+    const description = typeof member.description === 'string' && member.description.trim().length <= 2_000
+      ? member.description.trim() || null
+      : null;
+
+    return [{
+      id: member.id,
+      name: name.trim(),
+      connected: member.calendar_connected,
+      profilePhotoUrl: publicUrl(
+        member.profile_photo_url ?? member.profilePhotoUrl ?? member.photo_url ?? member.avatar_url,
+      ) ?? null,
+      description,
+      socialLinks: publicSocialLinks(member.social_links),
+    }];
   });
 }
 

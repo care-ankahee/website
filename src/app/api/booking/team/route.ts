@@ -8,14 +8,17 @@ export async function GET() {
 
   try {
     const team = await getCrmTeam(workspace);
-    return Response.json(team.map(({ id, name, connected }) => ({
+    return Response.json(team.map(({ id, name, connected, profilePhotoUrl, description, socialLinks }) => ({
       id,
       full_name: name,
       calendar_connected: connected,
+      profile_photo_url: profilePhotoUrl,
+      description,
+      social_links: socialLinks,
     })), { headers: { 'Cache-Control': 'no-store' } });
   } catch {
     return Response.json(
-      { message: 'Therapist choices are temporarily unavailable.' },
+      { message: 'Therapist profiles are temporarily unavailable.' },
       { status: 503, headers: { 'Cache-Control': 'no-store' } },
     );
   }

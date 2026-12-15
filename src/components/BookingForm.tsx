@@ -20,7 +20,9 @@ export default function BookingForm({
   therapistOptions,
 }: BookingFormProps) {
   const { singleCalendar, therapists } = useBookingMode();
-  const availableTherapists = therapistOptions ?? therapists.map(({ id, name }) => ({ id, name }));
+  const availableTherapists = therapistOptions ?? therapists
+    .filter(({ connected }) => connected)
+    .map(({ id, name }) => ({ id, name }));
   const [formData, setFormData] = useState({
     name: '',
     email: '',
