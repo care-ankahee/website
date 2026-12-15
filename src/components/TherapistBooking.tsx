@@ -1,9 +1,9 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import type { FormEvent } from 'react';
 import BookingCalendar from './BookingCalendar';
-import { normalizeWhatsAppNumber } from '@/data/booking';
+import { bookingDate, normalizeWhatsAppNumber } from '@/data/booking';
 import type { BookableSlot, SlotListing, SlotStatus } from '@/data/booking';
 import styles from './TherapistBooking.module.css';
 
@@ -15,14 +15,35 @@ const slotLabels: Record<SlotStatus, string> = {
   booked: 'Booked',
   unavailable: 'Unavailable',
 };
+const countryCodes = [
+  { code: '+91', country: 'India' },
+  { code: '+1', country: 'United States / Canada' },
+  { code: '+44', country: 'United Kingdom' },
+  { code: '+61', country: 'Australia' },
+  { code: '+65', country: 'Singapore' },
+  { code: '+971', country: 'United Arab Emirates' },
+  { code: '+81', country: 'Japan' },
+  { code: '+49', country: 'Germany' },
+];
+
+function subscribeToBookingDate() {
+  return () => {};
+}
+
+function getBookingDateSnapshot() {
+  return bookingDate();
+}
 
 export default function TherapistBooking({ slug, therapistName, initialDate, online }: { slug: string; therapistName: string; initialDate: string; online: boolean }) {
-  const [date, setDate] = useState(initialDate);
+  const today = useSyncExternalStore(subscribeToBookingDate, getBookingDateSnapshot, () => initialDate);
+  const [selectedDate, setSelectedDate] = useState<string | null>(null);
+  const date = selectedDate ?? today;
   const [availability, setAvailability] = useState<Availability>();
   const [refresh, setRefresh] = useState(0);
   const [selection, setSelection] = useState<Selection>();
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
+  const [countryCode, setCountryCode] = useState('+91');
   const [phone, setPhone] = useState('');
   const [consent, setConsent] = useState(false);
   const [sending, setSending] = useState(false);
@@ -30,6 +51,7 @@ export default function TherapistBooking({ slug, therapistName, initialDate, onl
   const [error, setError] = useState('');
   const submitting = useRef(false);
   const successHeading = useRef<HTMLHeadingElement>(null);
+  const formHeading = useRef<HTMLHeadingElement>(null);
   const endpoint = `/api/booking/${encodeURIComponent(slug)}`;
   const requestKey = `${date}:${refresh}`;
   const current = availability?.key === requestKey ? availability : undefined;
@@ -80,8 +102,13 @@ export default function TherapistBooking({ slug, therapistName, initialDate, onl
     if (submitted) successHeading.current?.focus();
   }, [submitted]);
 
+  useEffect(() => {
+    if (!selectedAvailable) return;
+    requestAnimationFrame(() => formHeading.current?.focus());
+  }, [selectedAvailable]);
+
   function chooseDate(value: string) {
-    setDate(value);
+    setSelectedDate(value);
     setSelection(undefined);
     setError('');
     setRefresh((previous) => previous + 1);
@@ -90,7 +117,11 @@ export default function TherapistBooking({ slug, therapistName, initialDate, onl
   async function requestTime(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!online || !selection || !selectedAvailable || !current?.data || submitting.current) return;
-    const whatsapp = normalizeWhatsAppNumber(phone);
+    const enteredPhone = phone.trim().replace(/[\s().-]/g, '');
+    const internationalPhone = enteredPhone.startsWith('+')
+      ? enteredPhone
+      : `${countryCode}${enteredPhone.replace(/^0+/, '')}`;
+    const whatsapp = normalizeWhatsAppNumber(internationalPhone);
     if (!whatsapp) {
       setError('Enter your WhatsApp number with its country code.');
       return;
@@ -134,7 +165,7 @@ export default function TherapistBooking({ slug, therapistName, initialDate, onl
 
   return (
     <div className={styles.panel}>
-      <BookingCalendar initialDate={initialDate} selected={date} disabled={!online} busy={sending} onSelect={chooseDate} />
+      <BookingCalendar key={today} initialDate={today} selected={date} disabled={!online} busy={sending} onSelect={chooseDate} />
       <div className={styles.availability}>
         {submitted && (
           <div className={styles.success}>
@@ -148,7 +179,12 @@ export default function TherapistBooking({ slug, therapistName, initialDate, onl
         <h3>Appointment times</h3>
         <div aria-live="polite" aria-atomic="true">
           {!online && <p>Online availability isn’t connected yet. Email {therapistName} to arrange a session.</p>}
-          {online && !current && <p>Checking available times…</p>}
+          {online && !current && (
+            <p className={styles.loadingMessage} role="status">
+              <span className={styles.spinner} aria-hidden="true" />
+              Checking available times…
+            </p>
+          )}
           {current?.error && <p>{current.error}</p>}
           {current?.data && !slots.some(({ status }) => status === 'available') && <p>No times are available on this date. Try another day.</p>}
         </div>
@@ -188,16 +224,24 @@ export default function TherapistBooking({ slug, therapistName, initialDate, onl
         {selection?.date === date && current?.data && !selectedAvailable && <p role="status">This time is no longer available. Choose another time.</p>}
 
         {selectedAvailable && (
-          <form className={styles.form} onSubmit={requestTime}>
-            <h3>Your details</h3>
+          <form className={`${styles.form} ${styles.formReveal}`} onSubmit={requestTime}>
+            <h3 ref={formHeading} tabIndex={-1}>Your details</h3>
             <label className={styles.field}>
               Full name
               <input name="name" autoComplete="name" required maxLength={120} value={name} onChange={(event) => setName(event.target.value)} />
             </label>
-            <label className={styles.field}>
-              WhatsApp number
-              <input name="phone" type="tel" autoComplete="tel" placeholder="+91 98765 43210" required maxLength={35} value={phone} onChange={(event) => setPhone(event.target.value)} />
-            </label>
+            <div className={styles.field}>
+              <label htmlFor="phone-number">WhatsApp number</label>
+              <div className={styles.phoneField}>
+                <label className={styles.countryCode}>
+                  <span className={styles.visuallyHidden}>Country code</span>
+                  <select value={countryCode} onChange={(event) => setCountryCode(event.target.value)} aria-label="Country code">
+                    {countryCodes.map(({ code, country }) => <option key={code} value={code}>{code} {country}</option>)}
+                  </select>
+                </label>
+                <input id="phone-number" name="phone" type="tel" autoComplete="tel-national" inputMode="tel" placeholder="98765 43210" required maxLength={20} value={phone} onChange={(event) => setPhone(event.target.value)} />
+              </div>
+            </div>
             <label className={styles.field}>
               Email for your calendar invite
               <input name="email" type="email" autoComplete="email" required maxLength={254} value={email} onChange={(event) => setEmail(event.target.value)} />
