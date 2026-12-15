@@ -1,4 +1,28 @@
-.main { width: var(--site-width); margin-inline: auto; padding-block: clamp(1.5rem, 4vw, 3rem); }
-.booking { padding: clamp(1rem, 3vw, 2rem); border: 1px solid var(--border-color); border-radius: 14px; background: var(--card-bg); }
-.booking h1 { font-size: clamp(2rem, 4.7vw, 3.65rem); margin-bottom: 0.55rem; }
-.booking > p { color: var(--muted); }
+.main {
+  width: min(66rem, calc(100% - 2 * clamp(0.75rem, 4vw, 3rem)));
+  margin-inline: auto;
+  padding-block: clamp(0.75rem, 3.5vw, 2.75rem);
+}
+
+.booking {
+  padding: clamp(0.75rem, 3vw, 2rem);
+  border: 1px solid var(--border-color);
+  border-radius: var(--border-radius-md);
+  background: var(--card-bg);
+}
+
+.intro {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  column-gap: 1.5rem;
+}
+
+.intro h1 {
+  font-size: clamp(1.625rem, 3.5vw, 2.75rem);
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+.intro a { font-size: 0.95rem; }

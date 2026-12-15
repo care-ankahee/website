@@ -11,12 +11,12 @@ const dayLabel = new Intl.DateTimeFormat('en-IN', { timeZone: 'UTC', weekday: 'l
 const weekdays = ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'];
 const dayOffsets = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 };
 
-export default function BookingCalendar({ initialDate, selected, disabled, busy, onSelect }: {
+export default function BookingCalendar({ initialDate, selected, busy, headingLevel: Heading, onSelect }: {
   initialDate: string;
   selected: string;
-  disabled: boolean;
   busy: boolean;
-  onSelect: (day: string) => void;
+  headingLevel: 'h2' | 'h3';
+  onSelect: (day: string, fromPointer: boolean) => void;
 }) {
   const [month, setMonth] = useState(initialDate.slice(0, 7));
   const [focusDay, setFocusDay] = useState(selected);
@@ -42,17 +42,15 @@ export default function BookingCalendar({ initialDate, selected, disabled, busy,
   return (
     <div className={styles.calendar}>
       <div className={styles.calendarHeader}>
-        <h3 aria-live="polite">{monthLabel.format(first)}</h3>
-        {!disabled && (
-          <div className={styles.monthActions}>
-            <button type="button" aria-label="Previous month" disabled={busy || month <= today.slice(0, 7)} onClick={() => changeMonth(-1)}>
-              <ChevronLeft size={19} aria-hidden="true" />
-            </button>
-            <button type="button" aria-label="Next month" disabled={busy || month >= lastDay.slice(0, 7)} onClick={() => changeMonth(1)}>
-              <ChevronRight size={19} aria-hidden="true" />
-            </button>
-          </div>
-        )}
+        <Heading className={styles.monthTitle} aria-live="polite">{monthLabel.format(first)}</Heading>
+        <div className={styles.monthActions}>
+          <button type="button" aria-label="Previous month" disabled={busy || month <= today.slice(0, 7)} onClick={() => changeMonth(-1)}>
+            <ChevronLeft size={19} aria-hidden="true" />
+          </button>
+          <button type="button" aria-label="Next month" disabled={busy || month >= lastDay.slice(0, 7)} onClick={() => changeMonth(1)}>
+            <ChevronRight size={19} aria-hidden="true" />
+          </button>
+        </div>
       </div>
       <div className={styles.days} role="group" aria-label={`Choose a date in ${monthLabel.format(first)}`}>
         {weekdays.map((weekday) => <span key={weekday} className={styles.weekday} aria-hidden="true">{weekday}</span>)}
@@ -69,10 +67,10 @@ export default function BookingCalendar({ initialDate, selected, disabled, busy,
               aria-label={`${dayLabel.format(new Date(`${value}T00:00:00Z`))}${value === today ? ', today' : ''}`}
               aria-current={value === today ? 'date' : undefined}
               aria-pressed={selected === value}
-              disabled={disabled || busy || value < today || value > lastDay}
+              disabled={busy || value < today || value > lastDay}
               tabIndex={focusDay === value ? 0 : -1}
               onFocus={() => setFocusDay(value)}
-              onClick={() => onSelect(value)}
+              onClick={(event) => onSelect(value, event.detail > 0)}
               onKeyDown={(event) => moveDay(event, day)}
             >{day}</button>
           );

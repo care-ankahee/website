@@ -32,10 +32,11 @@ export default async function BookingPage({ params }: { params: Promise<{ member
       <Header />
       <main className={styles.main}>
         <section id="booking-form" tabIndex={-1} className={styles.booking} aria-labelledby="booking-title">
-          <h1 id="booking-title">Book with {name}</h1>
-          <p>{online ? 'Choose a date and request an available time.' : 'Online availability is currently unavailable.'}</p>
-          <Link className="site-link" href={consultationHref}>Contact Ankahee</Link>
-          <TherapistBooking slug={member} therapistName={name} initialDate={bookingDate()} online={online} />
+          <div className={styles.intro}>
+            <h1 id="booking-title">{member === 'organization' ? 'Book a session' : `Book with ${name}`}</h1>
+            <Link className="site-link" href={consultationHref}>Contact Ankahee</Link>
+          </div>
+          <TherapistBooking slug={member} therapistName={name} initialDate={bookingDate()} online={online} headingLevel="h2" />
         </section>
       </main>
       <Footer />
